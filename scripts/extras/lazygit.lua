@@ -2,6 +2,7 @@
 --- values. The extra values are attributes such as `bold`, which lazygit reads
 --- from the same list as the color itself.
 
+local color = require("nightfall.color")
 local palette = require("nightfall.palette")
 
 --- A `name:` key and its values, indented to sit under `gui.theme`.
@@ -25,15 +26,23 @@ end
 return function(c, flavor)
   local accent = palette.accent(c, flavor)
 
+  -- On the light flavor `border` and `overlay` sit too close to `bg` to read in
+  -- lazygit, where they carry whole frames and selections rather than thin
+  -- separators, so step each role one notch further from the background.
+  local light = flavor == "winter"
+  local inactive_border = light and c.subtle or c.border
+  local selected_line = light and color.blend(accent, c.bg, 0.3) or c.overlay
+  local inactive_selected_line = light and c.overlay or c.border
+
   local lines = { "gui:", '  nerdFontsVersion: "3"', "  border: rounded", "  theme:" }
 
   local theme = {
     { "activeBorderColor", { accent, "bold" } },
-    { "inactiveBorderColor", { c.border } },
+    { "inactiveBorderColor", { inactive_border } },
     { "searchingActiveBorderColor", { c.teal } },
     { "optionsTextColor", { c.cyan } },
-    { "selectedLineBgColor", { c.overlay } },
-    { "inactiveViewSelectedLineBgColor", { c.border } },
+    { "selectedLineBgColor", { selected_line } },
+    { "inactiveViewSelectedLineBgColor", { inactive_selected_line } },
     { "defaultFgColor", { c.fg } },
     { "cherryPickedCommitBgColor", { c.bg } },
     { "cherryPickedCommitFgColor", { c.rose } },

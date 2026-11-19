@@ -9,15 +9,15 @@ gui:
       - "#245EA8"
       - "bold"
     inactiveBorderColor:
-      - "#D3DCE8"
+      - "#8A98A9"
     searchingActiveBorderColor:
       - "#187A70"
     optionsTextColor:
       - "#087F9B"
     selectedLineBgColor:
-      - "#C4D2E4"
+      - "#b8cae3"
     inactiveViewSelectedLineBgColor:
-      - "#D3DCE8"
+      - "#C4D2E4"
     defaultFgColor:
       - "#273548"
     cherryPickedCommitBgColor:
