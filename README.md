@@ -72,8 +72,6 @@ vim.cmd.colorscheme("nightfall")
 
 </details>
 
-Switch flavors anytime with `:colorscheme nightfall`, `:colorscheme deeper-night`, `:colorscheme maron` or `:colorscheme winter`.
-
 ## Configuration
 
 Call `setup()` before loading the colorscheme if you want to change the defaults.
@@ -152,7 +150,7 @@ require("lualine").setup({
 
 ## Extras
 
-Matching themes for [Alacritty](extras/alacritty), [bottom](extras/bottom), [kitty](extras/kitty), [lazygit](extras/lazygit), [niri](extras/niri), [Noctalia](extras/noctalia) and [yazi](extras/yazi).
+Nightfall also ships matching themes for other tools. See [extras/](extras/).
 
 ## Contributing
 
