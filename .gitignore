@@ -1,3 +1,2 @@
-deps
+deps/
 doc/tags
-.lazy.lua
