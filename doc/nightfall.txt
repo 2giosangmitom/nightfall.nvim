@@ -103,6 +103,11 @@ Use |:Inspect| to find highlight groups under the cursor.
 <
 Integrations ~
 
+`auto_integrations` detects installed plugins through lazy.nvim, pckr.nvim
+or vim.pack. Without plugin-manager information, all integrations are enabled.
+Built-in LSP and Tree-sitter highlights remain enabled by default.
+Explicit integration settings take precedence over detection.
+Set `auto_integrations = false` to use the full list of default integrations.
 Use `enabled = false` to disable an integration. With
 `default_integrations = false`, explicitly enable the integrations and
 optional features you want.
@@ -138,7 +143,8 @@ Fields ~
 {transparent} `(optional)` `(boolean)` Use transparent editor and window backgrounds.
 {terminal_colors} `(optional)` `(boolean)` Apply the palette to `:terminal`.
 {dim_inactive} `(optional)` `(boolean)` Dim unfocused windows.
-{default_integrations} `(optional)` `(boolean)` Enable all integrations by default.
+{auto_integrations} `(optional)` `(boolean)` Automatically detect plugin integrations.
+{default_integrations} `(optional)` `(boolean)` Enable default integrations.
 {styles} `(optional)` `(NightfallStyles)` Syntax attributes such as bold and italic.
 {integrations} `(optional)` `(NightfallIntegrations)` Per-plugin settings, keyed by integration name.
 {color_overrides} `(optional)` `(table<string,table<string,string>>)` Palette colors to replace.
@@ -151,7 +157,8 @@ Default options.
     transparent = false, -- Remove editor and window backgrounds.
     terminal_colors = true, -- Use the palette in :terminal.
     dim_inactive = false, -- Dim unfocused windows.
-    default_integrations = true, -- Enable all integrations below.
+    auto_integrations = true, -- Detect plugins automatically.
+    default_integrations = true, -- Enable default integrations.
     -- Syntax attributes (bold, italic, etc.).
     styles = {
       comments = { italic = true },

@@ -45,6 +45,11 @@
 --- <
 --- Integrations ~
 ---
+--- `auto_integrations` detects installed plugins through lazy.nvim, pckr.nvim
+--- or vim.pack. Without plugin-manager information, all integrations are enabled.
+--- Built-in LSP and Tree-sitter highlights remain enabled by default.
+--- Explicit integration settings take precedence over detection.
+--- Set `auto_integrations = false` to use the full list of default integrations.
 --- Use `enabled = false` to disable an integration. With
 --- `default_integrations = false`, explicitly enable the integrations and
 --- optional features you want.
@@ -148,7 +153,8 @@ local M = {}
 ---@field transparent? boolean Use transparent editor and window backgrounds.
 ---@field terminal_colors? boolean Apply the palette to `:terminal`.
 ---@field dim_inactive? boolean Dim unfocused windows.
----@field default_integrations? boolean Enable all integrations by default.
+---@field auto_integrations? boolean Automatically detect plugin integrations.
+---@field default_integrations? boolean Enable default integrations.
 ---@field styles? NightfallStyles Syntax attributes such as bold and italic.
 ---@field integrations? NightfallIntegrations Per-plugin settings, keyed by integration name.
 ---@field color_overrides? table<string,table<string,string>> Palette colors to replace.
@@ -163,7 +169,8 @@ M.defaults = {
   transparent = false, -- Remove editor and window backgrounds.
   terminal_colors = true, -- Use the palette in :terminal.
   dim_inactive = false, -- Dim unfocused windows.
-  default_integrations = true, -- Enable all integrations below.
+  auto_integrations = true, -- Detect plugins automatically.
+  default_integrations = true, -- Enable default integrations.
   -- Syntax attributes (bold, italic, etc.).
   styles = {
     comments = { italic = true },
@@ -252,6 +259,10 @@ M.defaults = {
 ---@private
 local options = vim.deepcopy(M.defaults)
 
+---@type NightfallIntegrations
+---@private
+local explicit_integrations = {}
+
 ---@param user NightfallOptions|nil
 ---@private
 local function validate(user)
@@ -292,10 +303,20 @@ function M.setup(user)
   if user.default_integrations == false then base.integrations = {} end
 
   options = vim.tbl_deep_extend("force", base, user)
+  explicit_integrations = vim.deepcopy(user.integrations or {})
 end
 
 --- The options currently in effect.
 ---@return NightfallOptions
-function M.get() return options end
+function M.get()
+  if not options.auto_integrations or not options.default_integrations then return options end
+
+  local detected = require("nightfall.integrations").detect()
+  if not detected then return options end
+
+  return vim.tbl_extend("force", options, {
+    integrations = vim.tbl_deep_extend("force", options.integrations, detected, explicit_integrations),
+  })
+end
 
 return M

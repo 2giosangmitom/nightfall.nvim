@@ -13,18 +13,26 @@ run = [
   "mkdir -p deps",
   "test -d deps/mini.test || git clone --depth 1 https://github.com/nvim-mini/mini.test deps/mini.test",
   "test -d deps/mini.doc || git clone --depth 1 https://github.com/nvim-mini/mini.doc deps/mini.doc",
+  "test -d deps/lazy.nvim || git clone --depth 1 https://github.com/folke/lazy.nvim deps/lazy.nvim",
+  "test -d deps/pckr.nvim || git clone --depth 1 https://github.com/lewis6991/pckr.nvim deps/pckr.nvim",
+  "test -d deps/flash.nvim || git clone --depth 1 https://github.com/folke/flash.nvim deps/flash.nvim",
+  "test -d deps/mini.icons || git clone --depth 1 https://github.com/nvim-mini/mini.icons deps/mini.icons",
+  "test -d deps/mini.nvim || git clone --depth 1 https://github.com/nvim-mini/mini.nvim deps/mini.nvim",
+  "test -d deps/nvim-dap || git clone --depth 1 https://github.com/mfussenegger/nvim-dap deps/nvim-dap",
+  "test -d deps/nvim-dap-ui || git clone --depth 1 https://github.com/rcarriga/nvim-dap-ui deps/nvim-dap-ui",
+  "test -d deps/nvim-treesitter-context || git clone --depth 1 https://github.com/nvim-treesitter/nvim-treesitter-context deps/nvim-treesitter-context",
 ]
 
 [tasks.test]
 description = "Run the test suite with mini.test"
 depends = ["deps"]
-run = '''nvim --headless -u scripts/minit.lua -c "lua MiniTest.run()" -c "qa!"'''
+run = '''nvim --headless --clean -u scripts/minit.lua -c "lua MiniTest.run()" -c "qa!"'''
 
 [tasks.test-file]
 description = "Run a single test file"
 depends = ["deps"]
 usage = 'arg "<file>" help="Path to a test file"'
-run = '''nvim --headless -u scripts/minit.lua -c "lua MiniTest.run_file(vim.env.usage_file)" -c "qa!"'''
+run = '''nvim --headless --clean -u scripts/minit.lua -c "lua MiniTest.run_file(vim.env.usage_file)" -c "qa!"'''
 
 [tasks.docs]
 description = "Regenerate doc/nightfall.txt with mini.doc"

@@ -41,7 +41,7 @@ A Dracula-inspired colorscheme for Neovim.
 
 ## Installation
 
-<details open>
+<details>
 <summary>lazy.nvim</summary>
 
 ```lua
@@ -55,6 +55,23 @@ A Dracula-inspired colorscheme for Neovim.
     vim.cmd.colorscheme("nightfall")
   end,
 }
+```
+
+</details>
+
+<details>
+<summary>pckr.nvim</summary>
+
+```lua
+require("pckr").add({
+  {
+    "2giosangmitom/nightfall.nvim",
+    config = function()
+      require("nightfall").setup({})
+      vim.cmd.colorscheme("nightfall")
+    end,
+  },
+})
 ```
 
 </details>
@@ -93,13 +110,15 @@ For the full list of defaults and options, see `:help nightfall-config`.
 
 ### Integrations
 
-All integrations are enabled by default. See `:help NightfallOptions` for all available integrations.
+Nightfall automatically enables integrations for plugins detected through lazy.nvim, pckr.nvim, or vim.pack, including plugins that have not been loaded yet. Built-in LSP and Tree-sitter highlights remain enabled by default. If no supported plugin manager provides plugin information, Nightfall enables all integrations.
+
+Explicit integration settings override auto-detection. Set `auto_integrations = false` to enable all integrations regardless of detection, or `default_integrations = false` to enable only selected integrations. See `:help NightfallOptions` for all available integrations.
 
 ```lua
 require("nightfall").setup({
   integrations = {
     flash = { enabled = false },
-    telescope = { style = "borderless" },
+    telescope = { enabled = true, style = "borderless" },
   },
 })
 ```
