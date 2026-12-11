@@ -188,6 +188,17 @@ Matching themes for other tools are available under `extras/`.
 
 Issues and pull requests are welcome.
 
+Install the development tools and list the available tasks with [mise](https://mise.jdx.dev/):
+
+```sh
+mise install
+mise tasks
+mise run ci
+```
+
+Run `mise run test-file tests/test_theme.lua` for a single test file, or
+`mise run generate` to regenerate the documentation and extras.
+
 Thanks to all the amazing [contributors](https://github.com/2giosangmitom/nightfall.nvim/graphs/contributors) 💛
 
 [![Contributors](https://contrib.rocks/image?repo=2giosangmitom/nightfall.nvim)](https://github.com/2giosangmitom/nightfall.nvim/graphs/contributors)

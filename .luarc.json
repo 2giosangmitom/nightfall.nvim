@@ -6,9 +6,7 @@
       "?.lua",
       "?/init.lua",
       "lua/?.lua",
-      "lua/?/init.lua",
-      "scripts/?.lua",
-      "scripts/?/init.lua"
+      "lua/?/init.lua"
     ]
   },
   "diagnostics": {

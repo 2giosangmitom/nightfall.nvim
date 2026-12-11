@@ -1,0 +1,61 @@
+[tools]
+lua-language-server = "3.19.2"
+neovim = "0.13"
+stylua = "2.6.0"
+
+[tasks.default]
+description = "List the available tasks"
+run = "mise tasks"
+
+[tasks.deps]
+description = "Clone the development dependencies into deps/"
+run = [
+  "mkdir -p deps",
+  "test -d deps/mini.test || git clone --depth 1 https://github.com/nvim-mini/mini.test deps/mini.test",
+  "test -d deps/mini.doc || git clone --depth 1 https://github.com/nvim-mini/mini.doc deps/mini.doc",
+]
+
+[tasks.test]
+description = "Run the test suite with mini.test"
+depends = ["deps"]
+run = '''nvim --headless -u scripts/minit.lua -c "lua MiniTest.run()" -c "qa!"'''
+
+[tasks.test-file]
+description = "Run a single test file"
+depends = ["deps"]
+usage = 'arg "<file>" help="Path to a test file"'
+run = '''nvim --headless -u scripts/minit.lua -c "lua MiniTest.run_file(vim.env.usage_file)" -c "qa!"'''
+
+[tasks.docs]
+description = "Regenerate doc/nightfall.txt with mini.doc"
+depends = ["deps"]
+run = '''nvim --headless -u scripts/minit.lua -c "luafile scripts/minidoc.lua" -c "qa!"'''
+
+[tasks.extras]
+description = "Regenerate the terminal and tool themes under extras/"
+depends = ["deps"]
+run = '''nvim --headless -u scripts/minit.lua -c "lua require('nightfall.extras').generate()" -c "qa!"'''
+
+[tasks.fmt]
+description = "Format the Lua sources with StyLua"
+run = "stylua ."
+
+[tasks.fmt-check]
+description = "Check Lua source formatting"
+run = "stylua --check ."
+
+[tasks.typecheck]
+description = "Typecheck Lua with the Neovim runtime and development dependencies"
+shell = "sh -c"
+depends = ["deps"]
+run = """
+VIMRUNTIME="$(nvim --headless -u NONE -c 'lua io.write(vim.env.VIMRUNTIME)' -c 'qa!')" lua-language-server --check=. --configpath=.luarc.json --checklevel=Warning --logpath="${XDG_CACHE_HOME:-$HOME/.cache}/nightfall/luals"
+"""
+
+[tasks.generate]
+description = "Regenerate the documentation and extras"
+depends = ["docs", "extras"]
+
+[tasks.ci]
+description = "Run the CI checks and regenerate files"
+depends = ["fmt-check", "typecheck", "test", "generate"]

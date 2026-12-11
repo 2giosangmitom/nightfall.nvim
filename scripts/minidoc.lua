@@ -1,5 +1,5 @@
 -- Generate `doc/nightfall.txt` from the annotations in the source.
--- Run it with `just docs`; never edit the generated help file by hand.
+-- Run it with `mise run docs`; never edit the generated help file by hand.
 
 local minidoc = require("mini.doc")
 if _G.MiniDoc == nil then minidoc.setup() end

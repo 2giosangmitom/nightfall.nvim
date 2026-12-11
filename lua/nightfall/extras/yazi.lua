@@ -8,7 +8,7 @@
 --- `action`, and a `[filetype]` rule matches a path under `url` rather than
 --- `name`.
 
-local toml = require("extras.toml")
+local toml = require("nightfall.extras.toml")
 local palette = require("nightfall.palette")
 
 --- The `[filetype]` table, whose one key is a list of rules. Each rule matches

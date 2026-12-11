@@ -6,7 +6,7 @@
 local color = require("nightfall.color")
 local palette = require("nightfall.palette")
 local terminal = require("nightfall.groups.terminal")
-local toml = require("extras.toml")
+local toml = require("nightfall.extras.toml")
 
 --- The eight ANSI slots, in the order Alacritty lists them.
 ---@private

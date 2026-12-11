@@ -1,13 +1,13 @@
 --- Generate the themes under `extras/` from the Neovim palettes, so a terminal,
---- a file manager and the editor stay in step. Run it with `just extras`; never
+--- a file manager and the editor stay in step. Run it with `mise run extras`; never
 --- edit the generated files by hand.
 ---
---- Each target owns one module under `scripts/extras/`, exporting a function
+--- Each target owns one module under `lua/nightfall/extras/`, exporting a function
 --- that turns a palette and flavor into the lines of one file. Adding a tool means
 --- writing that module and listing it in `M.targets`.
 
 local config = require("nightfall.config")
-local output = require("extras.output")
+local output = require("nightfall.extras.output")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -21,9 +21,9 @@ local M = {}
 
 ---@type NightfallExtraTarget[]
 M.targets = {
-  { dir = "alacritty", extension = "toml", comment = "#", render = require("extras.alacritty") },
-  { dir = "lazygit", extension = "yaml", comment = "#", render = require("extras.lazygit") },
-  { dir = "yazi", extension = "toml", comment = "#", render = require("extras.yazi") },
+  { dir = "alacritty", extension = "toml", comment = "#", render = require("nightfall.extras.alacritty") },
+  { dir = "lazygit", extension = "yaml", comment = "#", render = require("nightfall.extras.lazygit") },
+  { dir = "yazi", extension = "toml", comment = "#", render = require("nightfall.extras.yazi") },
 }
 
 --- Write every target's file for every flavor, and report what was written.
