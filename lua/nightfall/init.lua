@@ -14,8 +14,8 @@
 ---
 --- Beyond Neovim ~
 ---
---- `extras/` ships matching themes for Alacritty, lazygit and yazi, one file
---- per flavor, generated from the same palettes.
+--- `extras/` ships matching themes for Alacritty, bottom, kitty, lazygit,
+--- niri, Noctalia and yazi, one file per flavor, generated from the same palettes.
 ---@tag nightfall.nvim
 ---@toc_entry Introduction
 

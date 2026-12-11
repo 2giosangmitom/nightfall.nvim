@@ -39,6 +39,8 @@ end
 ---@return string[]
 return function(c, flavor)
   local accent = palette.accent(c, flavor)
+  local on_accent = palette.on_accent(c, flavor)
+  local border = flavor == "winter" and c.subtle or c.border
 
   local lines = toml.sections({
     {
@@ -52,28 +54,28 @@ return function(c, flavor)
         { "marker_cut", { fg = c.red, bg = c.red } },
         { "marker_marked", { fg = c.teal, bg = c.teal } },
         { "marker_selected", { fg = c.gold, bg = c.gold } },
-        { "count_copied", { fg = c.black, bg = c.green } },
-        { "count_cut", { fg = c.black, bg = c.red } },
-        { "count_selected", { fg = c.black, bg = c.gold } },
+        { "count_copied", { fg = on_accent, bg = c.green } },
+        { "count_cut", { fg = on_accent, bg = c.red } },
+        { "count_selected", { fg = on_accent, bg = c.gold } },
         { "border_symbol", "│" },
-        { "border_style", { fg = c.border } },
+        { "border_style", { fg = border } },
       },
     },
     {
       "tabs",
       {
-        { "active", { fg = c.black, bg = accent, bold = true } },
+        { "active", { fg = on_accent, bg = accent, bold = true } },
         { "inactive", { fg = c.fg, bg = c.overlay } },
       },
     },
     {
       "mode",
       {
-        { "normal_main", { fg = c.black, bg = accent, bold = true } },
+        { "normal_main", { fg = on_accent, bg = accent, bold = true } },
         { "normal_alt", { fg = accent, bg = c.overlay } },
-        { "select_main", { fg = c.black, bg = c.green, bold = true } },
+        { "select_main", { fg = on_accent, bg = c.green, bold = true } },
         { "select_alt", { fg = c.green, bg = c.overlay } },
-        { "unset_main", { fg = c.black, bg = c.rose, bold = true } },
+        { "unset_main", { fg = on_accent, bg = c.rose, bold = true } },
         { "unset_alt", { fg = c.rose, bg = c.overlay } },
       },
     },
@@ -122,8 +124,8 @@ return function(c, flavor)
         { "title", { fg = accent } },
         { "body", { fg = c.fg } },
         { "list", { fg = c.cyan } },
-        { "btn_yes", { fg = c.black, bg = c.green } },
-        { "btn_no", { fg = c.black, bg = c.red } },
+        { "btn_yes", { fg = on_accent, bg = c.green } },
+        { "btn_no", { fg = on_accent, bg = c.red } },
       },
     },
     {
@@ -133,7 +135,7 @@ return function(c, flavor)
         { "border", { fg = accent } },
         { "title", { fg = accent } },
         { "tbl_col", { fg = c.cyan } },
-        { "tbl_cell", { fg = c.black, bg = c.gold } },
+        { "tbl_cell", { fg = on_accent, bg = c.gold } },
       },
     },
     {
@@ -196,8 +198,10 @@ return function(c, flavor)
       -- Media.
       { mime = "**/{audio,video}/*", fg = c.gold },
       -- Archive.
-      { mime = "**/application/{,g}zip", fg = c.magenta },
-      { mime = "**/application/{tar,bzip*,7z-compressed,xz,rar}", fg = c.magenta },
+      {
+        mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}",
+        fg = c.magenta,
+      },
       -- Document.
       { mime = "**/application/{pdf,doc,rtf}", fg = c.green },
       -- A file on a virtual filesystem that is gone or out of date.

@@ -106,8 +106,7 @@ hovered = { bg = "#2d2d4e", bold = true }
 rules = [
   { mime = "**/image/*", fg = "#8be9fd" },
   { mime = "**/{audio,video}/*", fg = "#fcc737" },
-  { mime = "**/application/{,g}zip", fg = "#e2adf2" },
-  { mime = "**/application/{tar,bzip*,7z-compressed,xz,rar}", fg = "#e2adf2" },
+  { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#e2adf2" },
   { mime = "**/application/{pdf,doc,rtf}", fg = "#50fa7b" },
   { mime = "vfs/{absent,stale}", fg = "#7b7bb5" },
   { url = "*", is = "orphan", bg = "#ff4860" },
