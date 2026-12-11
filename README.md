@@ -176,25 +176,7 @@ require("lualine").setup({
 
 ## Extras
 
-Matching themes for other tools are available under `extras/`.
-
-| Tool | File | Usage |
-| --- | --- | --- |
-| [Alacritty](https://alacritty.org) | `extras/alacritty/<flavor>.toml` | Import the theme in `alacritty.toml`. |
-| [bottom](https://bottom.pages.dev/stable/configuration/config-file/styling/) | `extras/bottom/<flavor>.toml` | Merge the `[styles]` tables into `bottom.toml`, or use `btm -C <file>` with the theme alone. |
-| [kitty](https://sw.kovidgoyal.net/kitty/kittens/themes/) | `extras/kitty/<flavor>.conf` | Add `include <file>` to `kitty.conf`, or copy into `~/.config/kitty/themes/` and select with `kitten themes`. |
-| [lazygit](https://github.com/jesseduffield/lazygit) | `extras/lazygit/<flavor>.yaml` | Merge the theme into your lazygit configuration. |
-| [niri](https://niri-wm.github.io/niri/Configuration:-Include.html) | `extras/niri/<flavor>.kdl` | Add `include "<file>"` after the layout and overview settings in `config.kdl`. |
-| [Noctalia](https://docs.noctalia.dev/noctalia/theming/palette/) | `extras/noctalia/<flavor>.json` | Copy to `~/.config/noctalia/palettes/` and select the custom palette in the theme settings. |
-| [yazi](https://yazi-rs.github.io/docs/configuration/theme/) | `extras/yazi/<flavor>.toml` | Copy or merge into `~/.config/yazi/theme.toml` and use the matching terminal theme. |
-
-Replace `<flavor>` with `nightfall`, `deeper-night`, `maron` or `winter`, and
-`<file>` with the path to the chosen theme file. Noctalia uses palette format 2
-and keeps the selected flavor in both modes. Select light mode for `winter`.
-The niri include changes colors while preserving layout sizes and toggles.
-The kitty background differs from the editor background by one RGB step so
-Neovim stays opaque when kitty's `background_opacity` is below `1` and
-Nightfall's `transparent` option is disabled.
+Nightfall ships matching themes for other tools in all four flavors. See [extras/](extras/).
 
 ## Contributing
 
