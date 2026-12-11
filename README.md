@@ -110,9 +110,13 @@ For the full list of defaults and options, see `:help nightfall-config`.
 
 ### Integrations
 
-Nightfall automatically enables integrations for plugins detected through lazy.nvim, pckr.nvim, or vim.pack, including plugins that have not been loaded yet. Built-in LSP and Tree-sitter highlights remain enabled by default. If no supported plugin manager provides plugin information, Nightfall enables all integrations.
+`auto_integrations` is enabled by default. It detects installed plugins through `lazy.nvim`, `pckr.nvim`, or Neovim's built-in `vim.pack`, and enables matching integrations even before those plugins are loaded. If no supported plugin manager provides plugin information, all integrations are enabled. Built-in LSP and Tree-sitter highlights remain enabled by default.
 
-Explicit integration settings override auto-detection. Set `auto_integrations = false` to enable all integrations regardless of detection, or `default_integrations = false` to enable only selected integrations. See `:help NightfallOptions` for all available integrations.
+Explicit integration settings override auto-detection. Set `auto_integrations = false` to use all default integrations, or `default_integrations = false` to enable only selected integrations. See `:help NightfallOptions` for all available integrations.
+
+```lua
+require("nightfall").setup({ auto_integrations = false })
+```
 
 ```lua
 require("nightfall").setup({
