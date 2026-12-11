@@ -26,11 +26,9 @@ end
 return function(c, flavor)
   local accent = palette.accent(c, flavor)
 
-  -- On the light flavor `border` and `overlay` sit too close to `bg` to read in
-  -- lazygit, where they carry whole frames and selections rather than thin
-  -- separators, so step each role one notch further from the background.
+  -- Use a readable foreground neutral for full panel borders in every flavor.
   local light = flavor == "winter"
-  local inactive_border = light and c.subtle or c.border
+  local inactive_border = c.gray
   local selected_line = light and color.blend(accent, c.bg, 0.3) or c.overlay
   local inactive_selected_line = light and c.overlay or c.border
 

@@ -9,7 +9,7 @@ gui:
       - "#245EA8"
       - "bold"
     inactiveBorderColor:
-      - "#8A98A9"
+      - "#647386"
     searchingActiveBorderColor:
       - "#187A70"
     optionsTextColor:
