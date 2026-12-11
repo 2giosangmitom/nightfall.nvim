@@ -1,14 +1,8 @@
---- Rendering helpers for the TOML the extras generators emit.
----
---- Lua tables have no key order, so a table written straight out would shuffle
---- between runs and make the generated files churn in git. Everything here
---- renders through a fixed order instead, which keeps the output stable and
---- keeps related keys next to each other.
+--- Render TOML with a fixed key order to keep generated files stable.
 
 local M = {}
 
---- The order inline table keys are written in. Keys missing from this list are
---- appended in alphabetical order, so a new key still renders deterministically.
+--- Preferred key order. Other keys sort alphabetically afterward.
 ---@private
 local ORDER = {
   -- What a rule selects on.
@@ -31,7 +25,6 @@ local ORDER = {
   "reversed",
 }
 
---- `ORDER` as a lookup from key to its position.
 ---@private
 local RANK = {}
 for index, key in ipairs(ORDER) do
@@ -48,7 +41,6 @@ local function ordered_keys(props)
   table.sort(keys, function(a, b)
     local rank_a, rank_b = RANK[a], RANK[b]
     if rank_a and rank_b then return rank_a < rank_b end
-    -- A known key always sorts ahead of an unknown one.
     if rank_a or rank_b then return rank_a ~= nil end
     return a < b
   end)
@@ -57,9 +49,6 @@ local function ordered_keys(props)
 end
 
 --- Render a Lua value as TOML.
----
---- A string becomes a quoted string, a boolean or number its literal, an array
---- a `[ ... ]` list and any other table an inline `{ ... }` table.
 ---@param value any
 ---@return string
 function M.render(value)

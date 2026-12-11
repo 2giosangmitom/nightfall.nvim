@@ -6,15 +6,13 @@ local palette = require("nightfall.palette")
 
 local M = {}
 
----@class NightfallDapOptions: NightfallIntegrationOptions
----@field ui? boolean
+---@class NightfallDapOptions: NightfallIntegrationOptions, NightfallDapConfig
 
 ---@param c NightfallPalette
 ---@param o NightfallDapOptions
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, o, flavor)
-  local opts = o
   local accent = palette.accent(c, flavor)
 
   local result = {
@@ -26,7 +24,7 @@ function M.get(c, o, flavor)
     DapStoppedLine = { bg = U.blend(c.gold, c.bg, 0.18) },
   }
 
-  if opts.ui then
+  if o.ui then
     result = vim.tbl_extend("error", result, {
       DapUINormal = { link = "NormalFloat" },
       DapUIFloatNormal = { link = "NormalFloat" },

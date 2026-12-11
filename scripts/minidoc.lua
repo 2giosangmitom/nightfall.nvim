@@ -1,11 +1,9 @@
--- Generate `doc/nightfall.txt` from the annotations in the source.
--- Run it with `mise run docs`; never edit the generated help file by hand.
+-- Regenerate doc/nightfall.txt with `mise run docs`.
 
 local minidoc = require("mini.doc")
 if _G.MiniDoc == nil then minidoc.setup() end
 
---- Source files in the order their sections appear in the help file, each with
---- the module name a reader would pass to `require`.
+--- Help sections in display order.
 local input = {
   { path = "lua/nightfall/init.lua", module = "nightfall" },
   { path = "lua/nightfall/config.lua", module = "nightfall.config" },
@@ -22,9 +20,7 @@ for _, entry in ipairs(input) do
   modules[vim.fn.fnamemodify(entry.path, ":p")] = entry.module
 end
 
---- Re-align a line to the help file's 78 column width.
----
---- Tag and code markers are concealed in a help file, so they take no width.
+--- Align to 78 columns, excluding concealed help markers.
 ---@param line string
 ---@param how "right"|"center"
 ---@return string
@@ -36,8 +32,7 @@ local function align(line, how)
   return string.rep(" ", padding) .. line
 end
 
---- Every source file names its table `M`, which would read as `M.setup()` in
---- the help file. Rewrite it to the name the module is required under.
+--- Replace `M` in help tags and signatures with the module name.
 ---@param file table A mini.doc file structure.
 local function name_module(file)
   local module = modules[vim.fn.fnamemodify(file.info.path, ":p")]
@@ -49,8 +44,7 @@ local function name_module(file)
       local realign = ({ ["@tag"] = "right", ["@signature"] = "center" })[section.info.id]
 
       for index, line in ipairs(section) do
-        -- Only tags (`*M.load()*`) and signatures (`` `M.load` ``) carry the
-        -- table name, so anchoring on those two characters leaves prose alone.
+        -- Match tag and signature markers to leave prose intact.
         local renamed = line:gsub("([*`])M%.", "%1" .. module .. ".")
         if realign then renamed = vim.trim(renamed) end
 
@@ -63,8 +57,7 @@ end
 local hooks = vim.deepcopy(MiniDoc.default_hooks)
 local default_file_hook = hooks.file
 
--- Keep type aliases readable: the help file names `NightfallFlavor` rather than
--- pasting the union of flavor names into every signature that mentions it.
+-- Keep named type aliases in signatures instead of expanding their unions.
 hooks.sections["@alias"] = function(section) section:clear_lines() end
 
 hooks.file = function(file)

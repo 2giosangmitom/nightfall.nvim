@@ -3,20 +3,23 @@ A Dracula-inspired colorscheme for Neovim.
 
 MIT License Copyright (c) 2024 Vo Quang Chien
 
-Three dark flavors and one light flavor share one palette vocabulary, so
-every flavor covers the same highlight groups and plugin integrations.
+Select a flavor with `:colorscheme`:
 
-Flavors ~
+- `nightfall`
+- `deeper-night`
+- `maron`
+- `winter`
 
-- `nightfall`: dark, vibrant, violet-leaning.
-- `deeper-night`: dark, blue-black background with pastel accents.
-- `maron`: dark, near-black background with beige and earth tones.
-- `winter`: light, navy text with blue accents.
+See |nightfall-config| to customize the colorscheme.
+See `extras/` for Alacritty, bottom, kitty, lazygit, niri, Noctalia and yazi.
 
-Beyond Neovim ~
+Cache ~
 
-`extras/` ships matching themes for Alacritty, bottom, kitty, lazygit,
-niri, Noctalia and yazi, one file per flavor, generated from the same palettes.
+Compiled themes are cached between Neovim sessions and rebuilt when
+the source or options change. To bypass the cache while developing:
+>lua
+  vim.g.nightfall_no_cache = true
+<
 
 ------------------------------------------------------------------------------
 Table of contents
@@ -31,41 +34,47 @@ Table of contents
 ------------------------------------------------------------------------------
                                                              *nightfall.flavors*
                               `nightfall.flavors`
-Names of every flavor, in the order they appear in the documentation.
+Available flavor names.
 Type ~
 `(NightfallFlavor[])`
 
 ------------------------------------------------------------------------------
                                                              *nightfall.setup()*
                            `nightfall.setup`({opts})
-Apply user options.
-
-Call this before `:colorscheme`. It is optional: without it every option
-keeps the default shown in |NightfallOptions|.
+Optional. Call before `:colorscheme` to customize the defaults.
 Parameters ~
-{opts} `(optional)` `(NightfallOptions)` Options to apply.
+{opts} `(optional)` `(NightfallOptions)`
 
 ------------------------------------------------------------------------------
                                                               *nightfall.load()*
                            `nightfall.load`({flavor})
-Apply a flavor to the current session.
-
-This is what `colors/<flavor>.lua` calls, so `:colorscheme nightfall` and
-`require("nightfall").load("nightfall")` do the same thing.
+Load a colorscheme.
 Parameters ~
-{flavor} `(optional)` `(NightfallFlavor)` Which flavor to apply. Defaults to `"nightfall"`.
+{flavor} `(optional)` `(NightfallFlavor)` Defaults to `"nightfall"`.
 
 
 ==============================================================================
 ------------------------------------------------------------------------------
                                                               *nightfall-config*
-User options and their defaults.
+Configuration
 
+Styles ~
+
+Use `styles` to change syntax attributes such as `bold` and `italic`.
+Set `italic = false` to turn off italics for a syntax category.
+
+>lua
+  require("nightfall").setup({
+    styles = {
+      comments = { italic = false },
+      functions = { bold = true },
+    },
+  })
+<
 Overriding colors ~
 
-`color_overrides` replaces entries of the palette before any highlight is
-built, so a replaced color reaches every group that uses it. Keys are flavor
-names, or `all` for every flavor, and a flavor's own entry wins.
+Use `all` to change colors in every flavor. Overrides for a named flavor
+take precedence. See |NightfallPalette| for available colors.
 
 >lua
   require("nightfall").setup({
@@ -77,10 +86,10 @@ names, or `all` for every flavor, and a flavor's own entry wins.
 <
 Overriding highlights ~
 
-`highlight_overrides` replaces highlight groups after they are built. An
-entry is a table of groups, or a function receiving the palette and
-returning one, under `all` or under a flavor name. Groups and attributes
-you do not mention keep their colorscheme values.
+Use the same flavor keys as `color_overrides`. Each entry can be a table
+of highlights or a function receiving the palette. Unspecified attributes
+keep their defaults.
+Use |:Inspect| to find highlight groups under the cursor.
 
 >lua
   require("nightfall").setup({
@@ -94,21 +103,9 @@ you do not mention keep their colorscheme values.
 <
 Integrations ~
 
-Each key of `integrations` names a plugin and carries at least `enabled`.
-Some take more: `fzf` and `telescope` accept a `style` of `"bordered"` or
-`"borderless"`, and `dap`, `mini`, `snacks`, `native_lsp` and `treesitter`
-have a switch per feature. Set `default_integrations = false` to start from
-none of them and opt back in one at a time.
-
->lua
-  require("nightfall").setup({
-    default_integrations = false,
-    integrations = {
-      telescope = { enabled = true, style = "borderless" },
-      treesitter = { enabled = true, context = true },
-    },
-  })
-<
+Use `enabled = false` to disable an integration. With
+`default_integrations = false`, explicitly enable the integrations and
+optional features you want.
 
 ------------------------------------------------------------------------------
                                                                *NightfallStyles*
@@ -138,27 +135,24 @@ Fields ~
 Class ~
 {NightfallOptions}
 Fields ~
-{transparent} `(optional)` `(boolean)` Skip every background color so the terminal shows through.
-{terminal_colors} `(optional)` `(boolean)` Set the `terminal_color_*` globals from the palette.
-{dim_inactive} `(optional)` `(boolean)` Darken windows that do not hold the cursor.
-{default_integrations} `(optional)` `(boolean)` Start from every integration enabled.
-{styles} `(optional)` `(NightfallStyles)` Extra attributes per syntax category.
-{integrations} `(optional)` `(table<string,table>)` Per-plugin settings, keyed by integration name.
+{transparent} `(optional)` `(boolean)` Use transparent editor and window backgrounds.
+{terminal_colors} `(optional)` `(boolean)` Apply the palette to `:terminal`.
+{dim_inactive} `(optional)` `(boolean)` Dim unfocused windows.
+{default_integrations} `(optional)` `(boolean)` Enable all integrations by default.
+{styles} `(optional)` `(NightfallStyles)` Syntax attributes such as bold and italic.
+{integrations} `(optional)` `(NightfallIntegrations)` Per-plugin settings, keyed by integration name.
 {color_overrides} `(optional)` `(table<string,table<string,string>>)` Palette colors to replace.
 {highlight_overrides} `(optional)` `(table<string,table|fun(colors: NightfallPalette): table>)` Highlight groups to replace.
 
 ------------------------------------------------------------------------------
 Default options.
-
-Each key of `color_overrides` and `highlight_overrides` is either a flavor
-name or `all`, which applies to every flavor. A `highlight_overrides` entry
-may be a table, or a function receiving the palette and returning one.
 >lua
   defaults = {
-    transparent = false,
-    terminal_colors = true,
-    dim_inactive = false,
-    default_integrations = true,
+    transparent = false, -- Remove editor and window backgrounds.
+    terminal_colors = true, -- Use the palette in :terminal.
+    dim_inactive = false, -- Dim unfocused windows.
+    default_integrations = true, -- Enable all integrations below.
+    -- Syntax attributes (bold, italic, etc.).
     styles = {
       comments = { italic = true },
       keywords = { italic = true },
@@ -183,11 +177,14 @@ may be a table, or a function receiving the palette and returning one.
       alpha = { enabled = true },
       blink = { enabled = true },
       bufferline = { enabled = true },
-      dap = { enabled = true, ui = true },
+      dap = { enabled = true, ui = true }, -- ui: nvim-dap-ui.
       diffview = { enabled = true },
-      fidget = { enabled = true },
+      fidget = { enabled = true }, -- See :help nightfall-fidget.
       flash = { enabled = true },
-      fzf = { enabled = true, style = "bordered" },
+      fzf = {
+        enabled = true,
+        style = "bordered", -- or "borderless"
+      },
       gitsigns = { enabled = true },
       grug_far = { enabled = true },
       illuminate = { enabled = true },
@@ -195,8 +192,16 @@ may be a table, or a function receiving the palette and returning one.
       lazy = { enabled = true },
       leap = { enabled = true },
       mason = { enabled = true },
-      mini = { enabled = true, icons = true, trailspace = true, indentscope = true },
-      native_lsp = { enabled = true, semantic_tokens = true },
+      mini = {
+        enabled = true,
+        icons = true, -- mini.icons
+        trailspace = true, -- mini.trailspace
+        indentscope = true, -- mini.indentscope
+      },
+      native_lsp = {
+        enabled = true, -- Diagnostics and LSP references.
+        semantic_tokens = true, -- LSP semantic highlighting.
+      },
       navic = { enabled = true },
       neogit = { enabled = true },
       neo_tree = { enabled = true },
@@ -208,15 +213,26 @@ may be a table, or a function receiving the palette and returning one.
       oil = { enabled = true },
       rainbow_delimiters = { enabled = true },
       render_markdown = { enabled = true },
-      snacks = { enabled = true, dashboard = true, indent = true, picker = true },
-      telescope = { enabled = true, style = "bordered" },
+      snacks = {
+        enabled = true, -- snacks.nvim (windows and notifier)
+        dashboard = true,
+        indent = true,
+        picker = true,
+      },
+      telescope = {
+        enabled = true,
+        style = "bordered", -- or "borderless"
+      },
       todo_comments = { enabled = true },
-      treesitter = { enabled = true, context = true },
+      treesitter = {
+        enabled = true, -- Tree-sitter syntax highlighting.
+        context = true, -- nvim-treesitter-context
+      },
       trouble = { enabled = true },
       which_key = { enabled = true },
     },
-    color_overrides = {},
-    highlight_overrides = {},
+    color_overrides = {}, -- Change palette colors.
+    highlight_overrides = {}, -- Customize highlight groups.
   }
 <
 Type ~
@@ -225,10 +241,7 @@ Type ~
 ------------------------------------------------------------------------------
                                                       *nightfall.config.setup()*
                         `nightfall.config.setup`({user})
-Merge user options over the defaults and keep the result.
-
-Safe to call more than once: every call starts from a fresh copy of the
-defaults, so options never accumulate across calls.
+Merge user options into a fresh copy of the defaults.
 Parameters ~
 {user} `(optional)` `(NightfallOptions)` Options to apply. Anything omitted keeps its default.
 Usage ~
@@ -249,19 +262,13 @@ Return ~
 ==============================================================================
 ------------------------------------------------------------------------------
                                                              *nightfall-palette*
-Access to the raw color palettes behind each flavor.
-
-A palette has two halves. The first is a ramp of neutrals running from
-`black` up to `white`, which every flavor orders by brightness, so a group
-can pick a surface or a foreground by role rather than by hue. The second is
-the set of hues, named the same way in every flavor, so a highlight written
-once reads correctly in all of them.
+Palette keys for `color_overrides`.
 
 ------------------------------------------------------------------------------
                                                               *NightfallPalette*
 Class ~
 {NightfallPalette}
-Surfaces, deepest first.
+Backgrounds
 Fields ~
 {bg_dim} `(string)` Recessed background, for sidebars and floats.
 {bg} `(string)` The editor background.
@@ -269,7 +276,7 @@ Fields ~
 {surface} `(string)` Raised panels, such as the popup menu and the tabline.
 {overlay} `(string)` Selections and the current popup menu item.
 {border} `(string)` Window separators, indent guides and float borders.
-Foregrounds, quietest first.
+Foregrounds
 {black} `(string)` Near black, for text drawn on top of a hue.
 {subtle} `(string)` Line numbers, listchars and other background UI.
 {gray} `(string)` Comments and disabled text.
@@ -277,7 +284,7 @@ Foregrounds, quietest first.
 {fg} `(string)` The default foreground.
 {latte} `(string)` Emphasised text, brighter than `fg`.
 {white} `(string)` The brightest foreground.
-Hues, warm to cool.
+Hues
 {red} `(string)`
 {coral} `(string)`
 {rose} `(string)`
@@ -301,14 +308,14 @@ Hues, warm to cool.
 ------------------------------------------------------------------------------
                                                      *nightfall.palette.flavors*
                           `nightfall.palette.flavors`
-Names of every flavor this colorscheme ships.
+Available flavor names.
 Type ~
 `(NightfallFlavor[])`
 
 ------------------------------------------------------------------------------
                                                        *nightfall.palette.get()*
                  `nightfall.palette.get`({flavor}, {overrides})
-Read the palette of a flavor, with optional per-color overrides applied.
+Get a palette with optional color overrides.
 Parameters ~
 {flavor} `(NightfallFlavor)` Which flavor to read.
 {overrides} `(optional)` `(table<string,string>)` Colors replacing the flavor's own.
@@ -318,7 +325,7 @@ Return ~
 ------------------------------------------------------------------------------
                                                    *nightfall.palette.resolve()*
                  `nightfall.palette.resolve`({flavor}, {opts})
-Read a palette with global and flavor-specific user overrides applied.
+Get a palette with global and flavor-specific overrides.
 Parameters ~
 {flavor} `(NightfallFlavor)`
 {opts} `(NightfallOptions)`
@@ -328,7 +335,7 @@ Return ~
 ------------------------------------------------------------------------------
                                                     *nightfall.palette.accent()*
                  `nightfall.palette.accent`({colors}, {flavor})
-The flavor's accent, read from the supplied palette.
+Get the flavor's accent color.
 Parameters ~
 {colors} `(NightfallPalette)`
 {flavor} `(NightfallFlavor)`
@@ -338,7 +345,7 @@ Return ~
 ------------------------------------------------------------------------------
                                                  *nightfall.palette.on_accent()*
                `nightfall.palette.on_accent`({colors}, {flavor})
-Foreground readable on this flavor's accent-colored backgrounds.
+Get the foreground color for accent backgrounds.
 Parameters ~
 {colors} `(NightfallPalette)`
 {flavor} `(NightfallFlavor)`
@@ -349,17 +356,13 @@ Return ~
 ==============================================================================
 ------------------------------------------------------------------------------
                                                                *nightfall-color*
-Helpers for manipulating `#RRGGBB` color strings.
-
-Pure functions with no dependency on the active flavor.
+Helpers for `#RRGGBB` colors.
 
 ------------------------------------------------------------------------------
                                                        *nightfall.color.blend()*
           `nightfall.color.blend`({foreground}, {background}, {alpha})
-Mix two colors together.
-
-An `alpha` of 1 returns `foreground` untouched and an alpha of 0 returns
-`background` untouched.
+Blend two colors. `alpha = 1` keeps the foreground, `alpha = 0` keeps
+the background.
 Parameters ~
 {foreground} `(string)` A `#RRGGBB` color string.
 {background} `(string)` A `#RRGGBB` color string.
@@ -416,9 +419,7 @@ Fields ~
 ------------------------------------------------------------------------------
                                                    *nightfall.theme.overrides()*
             `nightfall.theme.overrides`({colors}, {opts}, {flavor})
-The highlight overrides that apply to this flavor.
-
-Entries under the flavor's own key win over entries under `all`.
+Merge global and flavor-specific highlight overrides.
 Parameters ~
 {colors} `(NightfallPalette)`
 {opts} `(NightfallOptions)`
@@ -440,11 +441,10 @@ Return ~
 ==============================================================================
 ------------------------------------------------------------------------------
                                                              *nightfall-lualine*
-A lualine theme matching each flavor.
-
-Set it by name with
-`require("lualine").setup({ options = { theme = "nightfall" } })`,
-or read it directly through |nightfall.lualine.get()|.
+Set `theme` to your flavor name:
+>lua
+  require("lualine").setup({ options = { theme = "nightfall" } })
+<
 
 ------------------------------------------------------------------------------
                                                        *nightfall.lualine.get()*
@@ -463,11 +463,9 @@ https://github.com/j-hui/fidget.nvim
 
 Fidget ~
 
-Current versions of fidget.nvim use standard Neovim highlight groups by
-default. To use Nightfall's `FidgetTask` and `FidgetTitle` groups, select
-them in your Fidget configuration. `FidgetTask` respects `transparent`,
-and `FidgetTitle` uses the current flavor's accent. The highlights follow
-flavor changes through |:colorscheme|.
+Fidget uses Neovim's standard highlights by default. To use Nightfall's
+accent color and transparent background option, select `FidgetTitle` and
+`FidgetTask` as shown below.
 
 >lua
   require("fidget").setup({
@@ -494,9 +492,8 @@ flavor changes through |:colorscheme|.
   })
 <
 
-With lazy.nvim, return the options table above from `opts = function()`
-instead of evaluating it in the plugin spec. This ensures that
-`require("fidget.notification")` runs after Fidget has loaded.
+With lazy.nvim, return these options from `opts = function()` so the
+Fidget module is available.
 
 If `default_integrations` is false, enable `integrations.fidget.enabled`
 in your Nightfall setup. See |fidget-highlights| for Fidget's options.

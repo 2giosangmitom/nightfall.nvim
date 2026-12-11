@@ -1,8 +1,3 @@
---- The Alacritty theme, a TOML file with one table per group of color roles.
----
---- Alacritty is the terminal side of the same sixteen ANSI colors Neovim's
---- built-in terminal uses, so `:terminal` and the terminal running Neovim agree.
-
 local color = require("nightfall.color")
 local palette = require("nightfall.palette")
 local terminal = require("nightfall.groups.terminal")

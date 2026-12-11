@@ -1,22 +1,20 @@
 --- Neovim's built-in diagnostics and LSP support.
 local M = {}
 
----@class NightfallNativeLspOptions: NightfallIntegrationOptions
----@field semantic_tokens? boolean
+---@class NightfallNativeLspOptions: NightfallIntegrationOptions, NightfallNativeLspConfig
 
 ---@param c NightfallPalette
 ---@param o NightfallNativeLspOptions
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, o, flavor)
-  local opts = o
   local result = vim.tbl_extend(
     "error",
     require("nightfall.groups.integrations.native_lsp.diagnostics").get(c, flavor),
     require("nightfall.groups.integrations.native_lsp.references").get(c, flavor)
   )
 
-  if opts.semantic_tokens then
+  if o.semantic_tokens then
     result = vim.tbl_extend(
       "error",
       result,

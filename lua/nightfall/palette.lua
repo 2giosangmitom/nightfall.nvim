@@ -1,10 +1,4 @@
---- Access to the raw color palettes behind each flavor.
----
---- A palette has two halves. The first is a ramp of neutrals running from
---- `black` up to `white`, which every flavor orders by brightness, so a group
---- can pick a surface or a foreground by role rather than by hue. The second is
---- the set of hues, named the same way in every flavor, so a highlight written
---- once reads correctly in all of them.
+--- Palette keys for `color_overrides`.
 ---@tag nightfall-palette
 ---@toc_entry Palettes
 
@@ -14,14 +8,14 @@ local M = {}
 
 ---@tag NightfallPalette
 ---@class NightfallPalette
---- Surfaces, deepest first.
+--- Backgrounds
 ---@field bg_dim string Recessed background, for sidebars and floats.
 ---@field bg string The editor background.
 ---@field bg_alt string One step above `bg`, for the cursor line and folds.
 ---@field surface string Raised panels, such as the popup menu and the tabline.
 ---@field overlay string Selections and the current popup menu item.
 ---@field border string Window separators, indent guides and float borders.
---- Foregrounds, quietest first.
+--- Foregrounds
 ---@field black string Near black, for text drawn on top of a hue.
 ---@field subtle string Line numbers, listchars and other background UI.
 ---@field gray string Comments and disabled text.
@@ -29,7 +23,7 @@ local M = {}
 ---@field fg string The default foreground.
 ---@field latte string Emphasised text, brighter than `fg`.
 ---@field white string The brightest foreground.
---- Hues, warm to cool.
+--- Hues
 ---@field red string
 ---@field coral string
 ---@field rose string
@@ -50,11 +44,11 @@ local M = {}
 ---@field peach string
 ---@field sand string
 
---- Names of every flavor this colorscheme ships.
+--- Available flavor names.
 ---@type NightfallFlavor[]
 M.flavors = { "nightfall", "deeper-night", "maron", "winter" }
 
---- Read the palette of a flavor, with optional per-color overrides applied.
+--- Get a palette with optional color overrides.
 ---@param flavor NightfallFlavor Which flavor to read.
 ---@param overrides? table<string,string> Colors replacing the flavor's own.
 ---@return NightfallPalette
@@ -68,7 +62,7 @@ function M.get(flavor, overrides)
   return vim.tbl_extend("force", palette, overrides or {})
 end
 
---- Read a palette with global and flavor-specific user overrides applied.
+--- Get a palette with global and flavor-specific overrides.
 ---@param flavor NightfallFlavor
 ---@param opts NightfallOptions
 ---@return NightfallPalette
@@ -77,7 +71,7 @@ function M.resolve(flavor, opts)
   return M.get(flavor, vim.tbl_extend("force", overrides.all or {}, overrides[flavor] or {}))
 end
 
---- The flavor's accent, read from the supplied palette.
+--- Get the flavor's accent color.
 ---@param colors NightfallPalette
 ---@param flavor NightfallFlavor
 ---@return string
@@ -88,7 +82,7 @@ function M.accent(colors, flavor)
   return colors.sky
 end
 
---- Foreground readable on this flavor's accent-colored backgrounds.
+--- Get the foreground color for accent backgrounds.
 ---@param colors NightfallPalette
 ---@param flavor NightfallFlavor
 ---@return string

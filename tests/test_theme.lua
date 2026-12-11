@@ -518,11 +518,29 @@ T["overrides"]["replace palette colors"] = function()
   expect.equality(highlights.Normal.bg, "#010203")
 end
 
+T["overrides"]["take precedence over default syntax styles"] = function()
+  local highlights = build("nightfall", {
+    highlight_overrides = { all = { Comment = { italic = false } } },
+  }).highlights
+  expect.equality(highlights.Comment.italic, false)
+end
+
 T["overrides"]["do not mutate the configured highlight tables"] = function()
   local opts = { highlight_overrides = { all = { Comment = { style = { bold = true } } } } }
   local before = vim.deepcopy(opts)
   build("nightfall", opts)
   expect.equality(opts, before)
+end
+
+T["overrides"]["prefer flavor styles regardless of how they are written"] = function()
+  local highlights = build("nightfall", {
+    highlight_overrides = {
+      all = { Comment = { style = { italic = true }, bold = true } },
+      nightfall = { Comment = { italic = false, style = { bold = false } } },
+    },
+  }).highlights
+  expect.equality(highlights.Comment.italic, false)
+  expect.equality(highlights.Comment.bold, false)
 end
 
 return T

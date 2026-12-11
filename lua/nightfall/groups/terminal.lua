@@ -1,15 +1,8 @@
---- The sixteen ANSI colors Neovim's built-in terminal uses.
----
---- The same mapping drives the generated terminal emulator themes under
---- `extras/`, so a terminal and `:terminal` agree on their colors.
+--- Shared ANSI colors for `:terminal` and terminal extras.
 
 local M = {}
 
---- Palette color backing each ANSI slot, in the usual black-to-white order.
----
---- The eight bright slots are their own colors rather than copies of the normal
---- ones, so a program that reaches for bright red or bright black gets
---- something the flavor actually chose.
+--- Palette keys for the 16 ANSI slots, including distinct bright colors.
 ---@param colors NightfallPalette
 ---@return string[] Sixteen `#RRGGBB` strings, normal slots then bright ones.
 function M.ansi(colors)

@@ -120,11 +120,36 @@ T["get"]["caches an override that reuses one table"] = function()
   expect.equality(vim.fn.filereadable(cache_file("nightfall")), 1)
 end
 
+T["get"]["evaluates overrides once per load"] = function()
+  local calls = 0
+  config.setup({
+    highlight_overrides = {
+      all = function()
+        calls = calls + 1
+        return { Normal = { bg = string.format("#%06x", calls) } }
+      end,
+    },
+  })
+
+  expect.equality(get().highlights.Normal.bg, "#000001")
+  expect.equality(calls, 1)
+  expect.equality(get().highlights.Normal.bg, "#000002")
+  expect.equality(calls, 2)
+end
+
 T["get"]["skips the cache when asked to"] = function()
+  local calls = 0
+  config.setup({ highlight_overrides = {
+    all = function()
+      calls = calls + 1
+      return {}
+    end,
+  } })
   vim.g.nightfall_no_cache = true
   get()
   vim.g.nightfall_no_cache = nil
 
+  expect.equality(calls, 1)
   expect.equality(vim.fn.filereadable(cache_file("nightfall")), 0)
 end
 

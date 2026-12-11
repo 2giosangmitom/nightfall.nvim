@@ -1,8 +1,4 @@
---- Highlights for Neovim's own user interface. See `:h highlight-groups`.
----
---- Every group Neovim documents up to 0.12 is defined here, including the ones
---- added in 0.11 for the completion popup and in 0.12 for the message kinds and
---- the popup menu border.
+--- Neovim UI highlights through 0.12. See `:h highlight-groups`.
 
 local U = require("nightfall.color")
 local palette = require("nightfall.palette")
@@ -17,14 +13,13 @@ function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
   local on_accent = palette.on_accent(c, flavor)
 
-  -- Surfaces the editor draws its own furniture on.
   local float_bg = U.background(c.bg_dim, o.transparent)
   local bar_bg = float_bg
-  local menu_bg = U.background(c.bg_dim, o.transparent)
+  local menu_bg = float_bg
   local inactive_bg = U.background(o.dim_inactive and c.bg_dim or c.bg, o.transparent)
   local inactive_fg = o.dim_inactive and U.darken(c.fg, 0.75, c.bg) or c.fg
 
-  --- A hue laid over the editor background, for diffs and other tints.
+  --- Tint the editor background.
   ---@param hex string
   ---@param amount number How much of the hue to keep.
   ---@return string
@@ -151,7 +146,7 @@ function M.get(c, o, flavor)
     WinSeparator = { fg = c.border },
     VertSplit = { link = "WinSeparator" },
 
-    -- Debugging, as used by `:h sign-support` and by debug adapters
+    -- Debugging
     debugPC = { bg = wash(c.sky, 0.2) },
     debugBreakpoint = { fg = c.red, bg = wash(c.red, 0.2) },
 

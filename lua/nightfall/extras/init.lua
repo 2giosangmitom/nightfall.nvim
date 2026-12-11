@@ -1,10 +1,5 @@
---- Generate the themes under `extras/` from the Neovim palettes, so a terminal,
---- a file manager and the editor stay in step. Run it with `mise run extras`; never
---- edit the generated files by hand.
----
---- Each target owns one module under `lua/nightfall/extras/`, exporting a function
---- that turns a palette and flavor into the lines of one file. Adding a tool means
---- writing that module and listing it in `M.targets`.
+--- Generate extras with `mise run extras`.
+--- To add a tool, write a renderer and register it in `M.targets`.
 
 local config = require("nightfall.config")
 local output = require("nightfall.extras.output")
@@ -12,9 +7,8 @@ local palette = require("nightfall.palette")
 
 local M = {}
 
---- The tools an extra is generated for.
 ---@class NightfallExtraTarget
----@field dir string Directory under `extras/` the files are written to.
+---@field dir string Directory under `extras/`.
 ---@field extension string Extension of the generated files.
 ---@field comment? string The format's line comment marker, if supported.
 ---@field render fun(colors: NightfallPalette, flavor: NightfallFlavor): string[] The body of one file.
@@ -30,7 +24,6 @@ M.targets = {
   { dir = "yazi", extension = "toml", comment = "#", render = require("nightfall.extras.yazi") },
 }
 
---- Write every target's file for every flavor, and report what was written.
 function M.generate()
   for _, flavor in ipairs(palette.flavors) do
     local colors = palette.resolve(flavor, config.get())

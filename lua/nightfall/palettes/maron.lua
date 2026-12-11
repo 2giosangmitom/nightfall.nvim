@@ -1,8 +1,6 @@
 --- Color palette for the `maron` flavor.
 ---
---- Beige and dusty earth tones on a near-black background, kept as they were.
---- Only the surfaces around them are new, so the flavor gains a ramp without
---- changing the colors it paints code with.
+--- Beige and dusty earth tones on a near-black background.
 ---@type NightfallPalette
 return {
   -- Surfaces, from the deepest to the most raised.

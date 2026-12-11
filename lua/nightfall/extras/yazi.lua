@@ -1,24 +1,9 @@
---- The yazi theme, a TOML file split into one table per part of the interface.
----
---- yazi rejects a table it does not know but silently ignores a key it does not
---- know, so a renamed key costs nothing at startup and simply stops being
---- painted. The tables and keys below track yazi 26.x: the hovered file moved
---- from `[mgr]` to `[indicator]`, the tab styles moved to `[tabs]`, `[confirm]`
---- renamed `content` to `body`, `[help]` renamed `on` and `run` to `chord` and
---- `action`, and a `[filetype]` rule matches a path under `url` rather than
---- `name`.
+--- Yazi 26.x theme. Unknown tables cause errors, and unknown keys are ignored.
 
 local toml = require("nightfall.extras.toml")
 local palette = require("nightfall.palette")
 
---- The `[filetype]` table, whose one key is a list of rules. Each rule matches
---- on a path glob under `url` or a mime glob under `mime`, optionally narrowed
---- by `is`, and carries the style to paint a matching file with. The first rule
---- that matches wins, so the specific ones come before the fallbacks.
----
---- A mime glob is matched against the file's virtual path, which is why every
---- one of them starts with `**/`: a plain `image/*` would only match a file at
---- the root of a virtual filesystem, never one on disk.
+--- First match wins. Match MIME globs with `**/` to include files on disk.
 ---@param rules table[]
 ---@return string[]
 ---@private
@@ -80,7 +65,7 @@ return function(c, flavor)
       },
     },
     {
-      -- The hovered file, in the parent, current and preview panes.
+      -- Hovered file in each pane.
       "indicator",
       {
         { "parent", { fg = c.fg, bg = c.overlay } },
@@ -129,7 +114,7 @@ return function(c, flavor)
       },
     },
     {
-      -- The spotter, which shows a file's metadata as a table.
+      -- File metadata.
       "spot",
       {
         { "border", { fg = accent } },
@@ -204,13 +189,13 @@ return function(c, flavor)
       },
       -- Document.
       { mime = "**/application/{pdf,doc,rtf}", fg = c.green },
-      -- A file on a virtual filesystem that is gone or out of date.
+      -- Missing or stale virtual files.
       { mime = "vfs/{absent,stale}", fg = c.gray },
-      -- A symlink with nothing behind it, and a file yazi could not stat.
+      -- Broken symlinks and inaccessible files.
       { url = "*", is = "orphan", bg = c.red },
       { url = "*", is = "dummy", bg = c.red },
       { url = "*/", is = "dummy", bg = c.red },
-      -- Anything executable, then any directory the rules above missed.
+      -- Executable and directory fallbacks.
       { url = "*", is = "exec", fg = c.green },
       { url = "*/", fg = accent },
     })

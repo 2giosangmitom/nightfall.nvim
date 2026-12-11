@@ -1,8 +1,6 @@
 --- Color palette for the `deeper-night` flavor.
 ---
---- The original pastels on a blue-black background, kept as they were. Only the
---- surfaces around them are new, so the flavor gains a ramp without changing the
---- colors it paints code with.
+--- Pastel accents on a blue-black background.
 ---@type NightfallPalette
 return {
   -- Surfaces, from the deepest to the most raised.

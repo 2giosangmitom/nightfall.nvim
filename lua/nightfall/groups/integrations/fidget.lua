@@ -2,11 +2,9 @@
 ---
 --- Fidget ~
 ---
---- Current versions of fidget.nvim use standard Neovim highlight groups by
---- default. To use Nightfall's `FidgetTask` and `FidgetTitle` groups, select
---- them in your Fidget configuration. `FidgetTask` respects `transparent`,
---- and `FidgetTitle` uses the current flavor's accent. The highlights follow
---- flavor changes through |:colorscheme|.
+--- Fidget uses Neovim's standard highlights by default. To use Nightfall's
+--- accent color and transparent background option, select `FidgetTitle` and
+--- `FidgetTask` as shown below.
 ---
 --- >lua
 ---   require("fidget").setup({
@@ -33,9 +31,8 @@
 ---   })
 --- <
 ---
---- With lazy.nvim, return the options table above from `opts = function()`
---- instead of evaluating it in the plugin spec. This ensures that
---- `require("fidget.notification")` runs after Fidget has loaded.
+--- With lazy.nvim, return these options from `opts = function()` so the
+--- Fidget module is available.
 ---
 --- If `default_integrations` is false, enable `integrations.fidget.enabled`
 --- in your Nightfall setup. See |fidget-highlights| for Fidget's options.

@@ -1,15 +1,10 @@
---- Helpers for manipulating `#RRGGBB` color strings.
----
---- Pure functions with no dependency on the active flavor.
+--- Helpers for `#RRGGBB` colors.
 ---@tag nightfall-color
 ---@toc_entry Colors
 
 local M = {}
 
--- Color that `darken` blends towards by default.
 local BLACK = "#000000"
-
--- Color that `lighten` blends towards by default.
 local WHITE = "#ffffff"
 
 --- Split a hexadecimal color into its red, green and blue channels.
@@ -17,18 +12,15 @@ local WHITE = "#ffffff"
 ---@return integer, integer, integer
 ---@private
 local function to_rgb(hex)
-  local lowered = hex:lower()
-  if #lowered ~= 7 or not lowered:match("^#%x%x%x%x%x%x$") then
+  if not hex:match("^#%x%x%x%x%x%x$") then
     error(string.format("nightfall: invalid hex color %q, expected the form '#RRGGBB'", hex), 2)
   end
 
-  return tonumber(lowered:sub(2, 3), 16), tonumber(lowered:sub(4, 5), 16), tonumber(lowered:sub(6, 7), 16)
+  return tonumber(hex:sub(2, 3), 16), tonumber(hex:sub(4, 5), 16), tonumber(hex:sub(6, 7), 16)
 end
 
---- Mix two colors together.
----
---- An `alpha` of 1 returns `foreground` untouched and an alpha of 0 returns
---- `background` untouched.
+--- Blend two colors. `alpha = 1` keeps the foreground, `alpha = 0` keeps
+--- the background.
 ---@param foreground string A `#RRGGBB` color string.
 ---@param background string A `#RRGGBB` color string.
 ---@param alpha number How much of `foreground` to keep, between 0 and 1.

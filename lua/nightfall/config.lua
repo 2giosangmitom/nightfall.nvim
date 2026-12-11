@@ -1,10 +1,22 @@
---- User options and their defaults.
+--- Configuration
 ---
+--- Styles ~
+---
+--- Use `styles` to change syntax attributes such as `bold` and `italic`.
+--- Set `italic = false` to turn off italics for a syntax category.
+---
+--- >lua
+---   require("nightfall").setup({
+---     styles = {
+---       comments = { italic = false },
+---       functions = { bold = true },
+---     },
+---   })
+--- <
 --- Overriding colors ~
 ---
---- `color_overrides` replaces entries of the palette before any highlight is
---- built, so a replaced color reaches every group that uses it. Keys are flavor
---- names, or `all` for every flavor, and a flavor's own entry wins.
+--- Use `all` to change colors in every flavor. Overrides for a named flavor
+--- take precedence. See |NightfallPalette| for available colors.
 ---
 --- >lua
 ---   require("nightfall").setup({
@@ -16,10 +28,10 @@
 --- <
 --- Overriding highlights ~
 ---
---- `highlight_overrides` replaces highlight groups after they are built. An
---- entry is a table of groups, or a function receiving the palette and
---- returning one, under `all` or under a flavor name. Groups and attributes
---- you do not mention keep their colorscheme values.
+--- Use the same flavor keys as `color_overrides`. Each entry can be a table
+--- of highlights or a function receiving the palette. Unspecified attributes
+--- keep their defaults.
+--- Use |:Inspect| to find highlight groups under the cursor.
 ---
 --- >lua
 ---   require("nightfall").setup({
@@ -33,21 +45,9 @@
 --- <
 --- Integrations ~
 ---
---- Each key of `integrations` names a plugin and carries at least `enabled`.
---- Some take more: `fzf` and `telescope` accept a `style` of `"bordered"` or
---- `"borderless"`, and `dap`, `mini`, `snacks`, `native_lsp` and `treesitter`
---- have a switch per feature. Set `default_integrations = false` to start from
---- none of them and opt back in one at a time.
----
---- >lua
----   require("nightfall").setup({
----     default_integrations = false,
----     integrations = {
----       telescope = { enabled = true, style = "borderless" },
----       treesitter = { enabled = true, context = true },
----     },
----   })
---- <
+--- Use `enabled = false` to disable an integration. With
+--- `default_integrations = false`, explicitly enable the integrations and
+--- optional features you want.
 ---@tag nightfall-config
 ---@toc_entry Options
 
@@ -73,31 +73,98 @@ local M = {}
 ---@field properties? table
 ---@field characters? table
 
+---@class NightfallIntegrationConfig
+---@field enabled? boolean
+---@private
+
+---@class NightfallDapConfig: NightfallIntegrationConfig
+---@field ui? boolean
+---@private
+
+---@class NightfallPickerConfig: NightfallIntegrationConfig
+---@field style? "bordered"|"borderless"
+---@private
+
+---@class NightfallMiniConfig: NightfallIntegrationConfig
+---@field icons? boolean
+---@field trailspace? boolean
+---@field indentscope? boolean
+---@private
+
+---@class NightfallNativeLspConfig: NightfallIntegrationConfig
+---@field semantic_tokens? boolean
+---@private
+
+---@class NightfallSnacksConfig: NightfallIntegrationConfig
+---@field dashboard? boolean
+---@field indent? boolean
+---@field picker? boolean
+---@private
+
+---@class NightfallTreesitterConfig: NightfallIntegrationConfig
+---@field context? boolean
+---@private
+
+---@class NightfallIntegrations: table<string, NightfallIntegrationConfig>
+---@field aerial? NightfallIntegrationConfig
+---@field alpha? NightfallIntegrationConfig
+---@field blink? NightfallIntegrationConfig
+---@field bufferline? NightfallIntegrationConfig
+---@field dap? NightfallDapConfig
+---@field diffview? NightfallIntegrationConfig
+---@field fidget? NightfallIntegrationConfig
+---@field flash? NightfallIntegrationConfig
+---@field fzf? NightfallPickerConfig
+---@field gitsigns? NightfallIntegrationConfig
+---@field grug_far? NightfallIntegrationConfig
+---@field illuminate? NightfallIntegrationConfig
+---@field indent_blankline? NightfallIntegrationConfig
+---@field lazy? NightfallIntegrationConfig
+---@field leap? NightfallIntegrationConfig
+---@field mason? NightfallIntegrationConfig
+---@field mini? NightfallMiniConfig
+---@field native_lsp? NightfallNativeLspConfig
+---@field navic? NightfallIntegrationConfig
+---@field neogit? NightfallIntegrationConfig
+---@field neo_tree? NightfallIntegrationConfig
+---@field neotest? NightfallIntegrationConfig
+---@field noice? NightfallIntegrationConfig
+---@field notify? NightfallIntegrationConfig
+---@field nvim_cmp? NightfallIntegrationConfig
+---@field nvim_tree? NightfallIntegrationConfig
+---@field oil? NightfallIntegrationConfig
+---@field rainbow_delimiters? NightfallIntegrationConfig
+---@field render_markdown? NightfallIntegrationConfig
+---@field snacks? NightfallSnacksConfig
+---@field telescope? NightfallPickerConfig
+---@field todo_comments? NightfallIntegrationConfig
+---@field treesitter? NightfallTreesitterConfig
+---@field trouble? NightfallIntegrationConfig
+---@field which_key? NightfallIntegrationConfig
+---@private
+
 ---@tag NightfallOptions
 ---@class NightfallOptions
----@field transparent? boolean Skip every background color so the terminal shows through.
----@field terminal_colors? boolean Set the `terminal_color_*` globals from the palette.
----@field dim_inactive? boolean Darken windows that do not hold the cursor.
----@field default_integrations? boolean Start from every integration enabled.
----@field styles? NightfallStyles Extra attributes per syntax category.
----@field integrations? table<string,table> Per-plugin settings, keyed by integration name.
+---@field transparent? boolean Use transparent editor and window backgrounds.
+---@field terminal_colors? boolean Apply the palette to `:terminal`.
+---@field dim_inactive? boolean Dim unfocused windows.
+---@field default_integrations? boolean Enable all integrations by default.
+---@field styles? NightfallStyles Syntax attributes such as bold and italic.
+---@field integrations? NightfallIntegrations Per-plugin settings, keyed by integration name.
 ---@field color_overrides? table<string,table<string,string>> Palette colors to replace.
 ---@field highlight_overrides? table<string,table|fun(colors: NightfallPalette): table> Highlight groups to replace.
 
 --- Default options.
----
---- Each key of `color_overrides` and `highlight_overrides` is either a flavor
---- name or `all`, which applies to every flavor. A `highlight_overrides` entry
---- may be a table, or a function receiving the palette and returning one.
 ---@eval return MiniDoc.afterlines_to_code(MiniDoc.current.eval_section)
 ---@type NightfallOptions
 --minidoc_replace_start defaults = {
 M.defaults = {
   --minidoc_replace_end
-  transparent = false,
-  terminal_colors = true,
-  dim_inactive = false,
-  default_integrations = true,
+  transparent = false, -- Remove editor and window backgrounds.
+  terminal_colors = true, -- Use the palette in :terminal.
+  dim_inactive = false, -- Dim unfocused windows.
+  default_integrations = true, -- Enable all integrations below.
+  -- Syntax attributes (bold, italic, etc.).
   styles = {
     comments = { italic = true },
     keywords = { italic = true },
@@ -122,11 +189,14 @@ M.defaults = {
     alpha = { enabled = true },
     blink = { enabled = true },
     bufferline = { enabled = true },
-    dap = { enabled = true, ui = true },
+    dap = { enabled = true, ui = true }, -- ui: nvim-dap-ui.
     diffview = { enabled = true },
-    fidget = { enabled = true },
+    fidget = { enabled = true }, -- See :help nightfall-fidget.
     flash = { enabled = true },
-    fzf = { enabled = true, style = "bordered" },
+    fzf = {
+      enabled = true,
+      style = "bordered", -- or "borderless"
+    },
     gitsigns = { enabled = true },
     grug_far = { enabled = true },
     illuminate = { enabled = true },
@@ -134,8 +204,16 @@ M.defaults = {
     lazy = { enabled = true },
     leap = { enabled = true },
     mason = { enabled = true },
-    mini = { enabled = true, icons = true, trailspace = true, indentscope = true },
-    native_lsp = { enabled = true, semantic_tokens = true },
+    mini = {
+      enabled = true,
+      icons = true, -- mini.icons
+      trailspace = true, -- mini.trailspace
+      indentscope = true, -- mini.indentscope
+    },
+    native_lsp = {
+      enabled = true, -- Diagnostics and LSP references.
+      semantic_tokens = true, -- LSP semantic highlighting.
+    },
     navic = { enabled = true },
     neogit = { enabled = true },
     neo_tree = { enabled = true },
@@ -147,24 +225,33 @@ M.defaults = {
     oil = { enabled = true },
     rainbow_delimiters = { enabled = true },
     render_markdown = { enabled = true },
-    snacks = { enabled = true, dashboard = true, indent = true, picker = true },
-    telescope = { enabled = true, style = "bordered" },
+    snacks = {
+      enabled = true, -- snacks.nvim (windows and notifier)
+      dashboard = true,
+      indent = true,
+      picker = true,
+    },
+    telescope = {
+      enabled = true,
+      style = "bordered", -- or "borderless"
+    },
     todo_comments = { enabled = true },
-    treesitter = { enabled = true, context = true },
+    treesitter = {
+      enabled = true, -- Tree-sitter syntax highlighting.
+      context = true, -- nvim-treesitter-context
+    },
     trouble = { enabled = true },
     which_key = { enabled = true },
   },
-  color_overrides = {},
-  highlight_overrides = {},
+  color_overrides = {}, -- Change palette colors.
+  highlight_overrides = {}, -- Customize highlight groups.
 }
 --minidoc_afterlines_end
 
---- Options in effect, rebuilt from the defaults on every |nightfall.setup()|.
 ---@type NightfallOptions
 ---@private
 local options = vim.deepcopy(M.defaults)
 
---- Reject unknown keys and values of the wrong type.
 ---@param user NightfallOptions|nil
 ---@private
 local function validate(user)
@@ -189,10 +276,7 @@ local function validate(user)
   end
 end
 
---- Merge user options over the defaults and keep the result.
----
---- Safe to call more than once: every call starts from a fresh copy of the
---- defaults, so options never accumulate across calls.
+--- Merge user options into a fresh copy of the defaults.
 ---@param user? NightfallOptions Options to apply. Anything omitted keeps its default.
 ---@usage >lua
 ---   require("nightfall").setup({

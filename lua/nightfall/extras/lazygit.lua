@@ -1,7 +1,3 @@
---- The lazygit theme, a YAML file where every color is a list of one or more
---- values. The extra values are attributes such as `bold`, which lazygit reads
---- from the same list as the color itself.
-
 local color = require("nightfall.color")
 local palette = require("nightfall.palette")
 
@@ -26,7 +22,6 @@ end
 return function(c, flavor)
   local accent = palette.accent(c, flavor)
 
-  -- Use a readable foreground neutral for full panel borders in every flavor.
   local light = flavor == "winter"
   local inactive_border = c.gray
   local selected_line = light and color.blend(accent, c.bg, 0.3) or c.overlay

@@ -16,9 +16,7 @@ local M = {}
 ---@field highlights table<string,table> Groups ready for |nvim_set_hl()|.
 ---@field terminal table<string,string> `terminal_color_*` globals.
 
---- Turn a `highlight_overrides` entry into a plain table of groups.
----
---- An entry is either a table of groups or a function of the palette.
+--- Resolve a table or function into highlight overrides.
 ---@param entry table|fun(colors: NightfallPalette): table|nil
 ---@param colors NightfallPalette
 ---@return table<string,table>
@@ -28,26 +26,7 @@ local function as_groups(entry, colors)
   return entry or {}
 end
 
---- The highlight overrides that apply to this flavor.
----
---- Entries under the flavor's own key win over entries under `all`.
----@param colors NightfallPalette
----@param opts NightfallOptions
----@param flavor NightfallFlavor
----@return table<string,table>
-function M.overrides(colors, opts, flavor)
-  local entries = opts.highlight_overrides or {}
-  local all = as_groups(entries.all, colors)
-  local specific = as_groups(entries[flavor], colors)
-
-  return vim.tbl_deep_extend("force", vim.deepcopy(all), specific)
-end
-
---- Fold each spec's `style` sub-table into the spec itself.
----
---- Group modules write `style = opts.styles.comments` so a user's style table
---- drops straight in. Neovim wants those attributes at the top level, so they
---- are folded up once here rather than at every call site.
+--- Neovim expects style attributes at the top level of each highlight.
 ---@param highlights table<string,table>
 ---@return table<string,table>
 ---@private
@@ -64,7 +43,20 @@ local function flatten_styles(highlights)
   return highlights
 end
 
---- Highlights contributed by every enabled integration.
+--- Merge global and flavor-specific highlight overrides.
+---@param colors NightfallPalette
+---@param opts NightfallOptions
+---@param flavor NightfallFlavor
+---@return table<string,table>
+function M.overrides(colors, opts, flavor)
+  local entries = opts.highlight_overrides or {}
+  local all = flatten_styles(vim.deepcopy(as_groups(entries.all, colors)))
+  local specific = flatten_styles(vim.deepcopy(as_groups(entries[flavor], colors)))
+
+  return vim.tbl_deep_extend("force", all, specific)
+end
+
+--- Collect highlights from enabled integrations.
 ---@param colors NightfallPalette
 ---@param options NightfallOptions
 ---@param flavor NightfallFlavor
@@ -77,7 +69,6 @@ local function integration_highlights(colors, options, flavor)
     if opts.enabled then
       local ok, module = pcall(require, "nightfall.groups.integrations." .. name)
       if ok then
-        -- Integrations receive their own settings plus shared rendering options.
         local settings = vim.tbl_extend("force", opts, {
           transparent = options.transparent,
           styles = options.styles,
@@ -108,10 +99,10 @@ function M.build(flavor, opts)
     require("nightfall.groups.syntax").get(colors, opts, flavor)
   )
   highlights = vim.tbl_extend("force", highlights, integration_highlights(colors, opts, flavor))
-  highlights = vim.tbl_deep_extend("force", highlights, M.overrides(colors, opts, flavor))
+  highlights = vim.tbl_deep_extend("force", flatten_styles(highlights), M.overrides(colors, opts, flavor))
 
   return {
-    highlights = flatten_styles(highlights),
+    highlights = highlights,
     terminal = opts.terminal_colors and require("nightfall.groups.terminal").get(colors) or {},
   }
 end

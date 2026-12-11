@@ -1,32 +1,16 @@
---- Reuse of already-built themes across Neovim sessions.
----
---- Building a theme costs a few milliseconds, so the result is written to the
---- cache directory as precompiled Lua and reloaded on the next start. The cache
---- is an implementation detail: it has no user command and never reports an
---- error, because a cache problem must not stop the colorscheme from loading.
---- Set `vim.g.nightfall_no_cache` to skip it while developing.
+--- Cache compiled themes across Neovim sessions.
+--- Set `vim.g.nightfall_no_cache` to skip the cache while developing.
 ---@tag nightfall-cache
 
 local M = {}
 
---- Where compiled themes live, one file per flavor.
 local DIR = vim.fs.joinpath(vim.fn.stdpath("cache"), "nightfall")
 
---- Directory holding this plugin's Lua sources.
----
---- Made absolute, because the runtimepath entry this file was loaded from may
---- be relative, and the fingerprint must not depend on the working directory.
-local SOURCE_DIR = vim.fn.fnamemodify(
-  -- This file is `<source dir>/nightfall/cache.lua`, so climb two levels.
-  vim.fs.dirname(vim.fs.dirname(vim.fs.normalize(debug.getinfo(1, "S").source:sub(2)))),
-  ":p"
-)
+-- Use an absolute path so changing the working directory does not affect the cache.
+local SOURCE_DIR =
+  vim.fn.fnamemodify(vim.fs.dirname(vim.fs.dirname(vim.fs.normalize(debug.getinfo(1, "S").source:sub(2)))), ":p")
 
---- A fingerprint of this plugin's own sources.
----
---- The plugin is not versioned and users track its latest commit, so the cache
---- has to notice an update on its own. The newest modification time across the
---- Lua sources moves whenever any of them is rewritten by a pull.
+--- Use the newest source modification time to invalidate stale themes.
 ---@return string
 ---@private
 function M.fingerprint()
@@ -44,25 +28,28 @@ function M.fingerprint()
   return string.format("%.9f", newest)
 end
 
---- The cache key for a flavor and its options.
----
---- Overrides are resolved to plain tables first, so a `highlight_overrides`
---- function is compared by what it returns rather than by its identity, which
---- changes on every reload.
+--- Resolve override functions once so the cache key and theme use the same values.
 ---@param flavor NightfallFlavor
 ---@param options NightfallOptions
 ---@param sources? string Source fingerprint. Defaults to |nightfall.cache.fingerprint()|.
----@return string
-function M.key(flavor, options, sources)
+---@return string, NightfallOptions
+local function key_and_options(flavor, options, sources)
   local colors = require("nightfall.palette").resolve(flavor, options)
-  local opts = vim.tbl_extend("force", options, {
-    highlight_overrides = require("nightfall.theme").overrides(colors, options, flavor),
-  })
-
-  return vim.fn.sha256(vim.inspect({ flavor = flavor, sources = sources or M.fingerprint(), options = opts }))
+  local overrides = require("nightfall.theme").overrides(colors, options, flavor)
+  local opts = vim.tbl_extend("force", options, { highlight_overrides = { all = overrides } })
+  local key = vim.fn.sha256(vim.inspect({ flavor = flavor, sources = sources or M.fingerprint(), options = opts }))
+  return key, opts
 end
 
---- Path of the compiled file for one flavor.
+---@param flavor NightfallFlavor
+---@param options NightfallOptions
+---@param sources? string
+---@return string
+function M.key(flavor, options, sources)
+  local key = key_and_options(flavor, options, sources)
+  return key
+end
+
 ---@param flavor NightfallFlavor
 ---@return string
 ---@private
@@ -89,9 +76,7 @@ end
 ---@param theme NightfallTheme
 ---@private
 local function write(flavor, key, theme)
-  -- `vim.inspect` writes a back reference rather than a table it has already
-  -- seen, which is not valid Lua to read back. A user override may well return
-  -- one table for several groups, so the copy drops shared references first.
+  -- Copy shared tables separately so vim.inspect emits valid Lua.
   local source = string.format("return { key = %q, theme = %s }", key, vim.inspect(vim.deepcopy(theme, true)))
   local chunk = load(source, "@nightfall." .. flavor)
   if not chunk then return end
@@ -105,26 +90,22 @@ local function write(flavor, key, theme)
   file:close()
 end
 
---- The theme for a flavor, built only when the cache cannot supply it.
 ---@param flavor NightfallFlavor
 ---@param opts NightfallOptions
 ---@return NightfallTheme
 function M.get(flavor, opts)
-  local enabled = not vim.g.nightfall_no_cache
-  local key = M.key(flavor, opts)
+  if vim.g.nightfall_no_cache then return require("nightfall.theme").build(flavor, opts) end
 
-  if enabled then
-    local cached = read(flavor, key)
-    if cached then return cached end
-  end
+  local key, resolved = key_and_options(flavor, opts)
+  local cached = read(flavor, key)
+  if cached then return cached end
 
-  local theme = require("nightfall.theme").build(flavor, opts)
-  if enabled then pcall(write, flavor, key, theme) end
+  local theme = require("nightfall.theme").build(flavor, resolved)
+  pcall(write, flavor, key, theme)
 
   return theme
 end
 
---- Delete every compiled theme.
 ---@private
 function M.clear() vim.fn.delete(DIR, "rf") end
 

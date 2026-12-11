@@ -5,15 +5,13 @@ local palette = require("nightfall.palette")
 
 local M = {}
 
----@class NightfallTelescopeOptions: NightfallIntegrationOptions
----@field style? "bordered"|"borderless"
+---@class NightfallTelescopeOptions: NightfallIntegrationOptions, NightfallPickerConfig
 
 ---@param c NightfallPalette
 ---@param o NightfallTelescopeOptions
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, o, flavor)
-  local opts = o
   local accent = palette.accent(c, flavor)
   local on_accent = palette.on_accent(c, flavor)
   local sunken = U.background(c.bg_dim, o.transparent)
@@ -40,9 +38,9 @@ function M.get(c, o, flavor)
     },
   }
 
-  local style = styles[opts.style or "bordered"]
+  local style = styles[o.style or "bordered"]
   if not style then
-    error(string.format("nightfall: unknown telescope style %q, expected 'bordered' or 'borderless'", opts.style), 0)
+    error(string.format("nightfall: unknown telescope style %q, expected 'bordered' or 'borderless'", o.style), 0)
   end
 
   return vim.tbl_extend("error", {

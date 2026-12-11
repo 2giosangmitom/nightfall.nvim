@@ -1,8 +1,6 @@
 --- Treesitter capture groups. See `:h treesitter-highlight-groups`.
 ---
---- Every capture Neovim documents is defined here. Captures that mean exactly
---- what a legacy syntax group means are linked rather than colored, so a
---- `highlight_overrides` entry on the legacy group carries over to them.
+--- Link equivalent syntax groups so highlight overrides carry over.
 
 local U = require("nightfall.color")
 local palette = require("nightfall.palette")

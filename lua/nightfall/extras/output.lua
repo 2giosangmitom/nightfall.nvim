@@ -1,9 +1,6 @@
---- Where the generated extras end up, and how every one of them opens.
-
 local M = {}
 
---- The banner every generated file starts with, so a reader who finds one of
---- these outside the repository knows where it came from and not to edit it.
+--- Header identifying a generated theme.
 ---@param comment string The file format's line comment marker.
 ---@param flavor NightfallFlavor
 ---@return string[]
@@ -15,7 +12,7 @@ function M.header(comment, flavor)
   }
 end
 
---- Write `lines` to `path`, creating the directory when it is missing.
+--- Write a file, creating its parent directory if needed.
 ---@param path string
 ---@param lines string[]
 function M.write(path, lines)

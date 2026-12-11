@@ -4,30 +4,42 @@ A Dracula-inspired colorscheme for Neovim.
 
 ## Preview
 
-<details open>
-<summary>Screenshots</summary>
+<table width="100%">
+  <tr>
+    <th>Nightfall</th>
+    <th>Deeper Night</th>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="https://i.imgur.com/X9QgIgQ.png" alt="Nightfall" />
+    </td>
+    <td width="50%">
+      <img src="https://i.imgur.com/Vk1LLmb.png" alt="Deeper Night" />
+    </td>
+  </tr>
+  <tr>
+    <th>Maron</th>
+    <th>Winter</th>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="https://i.imgur.com/BcEg3gJ.png" alt="Maron" />
+    </td>
+    <td width="50%">
+      <img src="https://i.imgur.com/wGqgYG0.png" alt="Winter" />
+    </td>
+  </tr>
+</table>
 
-### Nightfall
+## Features
 
-![Nightfall](https://i.imgur.com/X9QgIgQ.png)
-
-### Deeper Night
-
-![Deeper Night](https://i.imgur.com/Vk1LLmb.png)
-
-### Maron
-
-![Maron](https://i.imgur.com/BcEg3gJ.png)
-
-### Winter
-
-![Winter](https://i.imgur.com/wGqgYG0.png)
-
-</details>
+- Tree-sitter and LSP semantic highlighting.
+- Integrations for popular plugins like Snacks, Telescope, blink.cmp and mini.nvim.
+- Transparent backgrounds, dimmed inactive windows and configurable syntax styles.
+- Per-flavor palette and highlight overrides.
+- Compiled theme cache for faster subsequent loads.
 
 ## Installation
-
-`setup()` is optional unless you want to change the defaults. If used, call it before `:colorscheme`.
 
 <details open>
 <summary>lazy.nvim</summary>
@@ -48,22 +60,6 @@ A Dracula-inspired colorscheme for Neovim.
 </details>
 
 <details>
-<summary>mini.deps</summary>
-
-```lua
-local add, now = MiniDeps.add, MiniDeps.now
-
-add({ source = "2giosangmitom/nightfall.nvim" })
-
-now(function()
-  require("nightfall").setup({})
-  vim.cmd.colorscheme("nightfall")
-end)
-```
-
-</details>
-
-<details>
 <summary>vim.pack (Neovim 0.12+)</summary>
 
 ```lua
@@ -71,88 +67,72 @@ vim.pack.add({
   "https://github.com/2giosangmitom/nightfall.nvim",
 })
 
-require("nightfall").setup({})
 vim.cmd.colorscheme("nightfall")
 ```
 
 </details>
 
+Switch flavors anytime with `:colorscheme nightfall`, `:colorscheme deeper-night`, `:colorscheme maron` or `:colorscheme winter`.
+
 ## Configuration
 
-Default options:
+Call `setup()` before loading the colorscheme if you want to change the defaults.
 
 ```lua
 require("nightfall").setup({
-  transparent = false,
+  transparent = true,
   terminal_colors = true,
   dim_inactive = false,
-  default_integrations = true,
 
   styles = {
-    comments = { italic = true },
-    keywords = { italic = true },
+    comments = { italic = false },
+    functions = { bold = true },
   },
-
-  integrations = {
-    telescope = { enabled = true, style = "bordered" },
-    treesitter = { enabled = true, context = true },
-    flash = { enabled = true },
-  },
-
-  color_overrides = {},
-  highlight_overrides = {},
 })
 ```
 
-See `:h nightfall-config` for the full list of options and integrations.
+For the full list of defaults and options, see `:help nightfall-config`.
 
-## Integrations
+### Integrations
 
-Integrations are enabled by default and can be configured individually.
+All integrations are enabled by default. See `:help NightfallOptions` for all available integrations.
 
 ```lua
 require("nightfall").setup({
   integrations = {
     flash = { enabled = false },
-    telescope = {
-      enabled = true,
-      style = "borderless",
-    },
+    telescope = { style = "borderless" },
   },
 })
 ```
 
-To start with no integrations and enable only the ones you use:
+<details>
+<summary>Enable only selected integrations</summary>
 
 ```lua
 require("nightfall").setup({
   default_integrations = false,
-
   integrations = {
-    treesitter = {
-      enabled = true,
-      context = true,
-    },
-    native_lsp = {
-      enabled = true,
-      semantic_tokens = true,
-    },
+    treesitter = { enabled = true, context = true },
+    native_lsp = { enabled = true, semantic_tokens = true },
   },
 })
 ```
 
-## Overrides
+</details>
+
+### Overrides
+
+Use `color_overrides` to change palette colors and `highlight_overrides` to customize individual highlight groups. Both accept `all` or a flavor name. Flavor-specific values take precedence.
 
 ```lua
 require("nightfall").setup({
-  -- Replace palette colors first.
   color_overrides = {
-    all = { fg = "#ffffff" }, -- every flavor
-    nightfall = { bg = "#0b0b14" }, -- one flavor only
+    all = { fg = "#ffffff" },
+    nightfall = { bg = "#0b0b14" },
   },
   highlight_overrides = {
-    all = { Normal = { bg = "#120809" } }, -- static table
-    -- Function receives palette; wins over `all`.
+    all = { Normal = { bg = "#120809" } },
     nightfall = function(colors)
       return { Comment = { fg = colors.teal, italic = false } }
     end,
@@ -160,39 +140,31 @@ require("nightfall").setup({
 })
 ```
 
-See `:h nightfall-config` for details.
-
 ## lualine
 
-Nightfall ships matching lualine themes.
+Use the same flavor name as your colorscheme.
 
 ```lua
 require("lualine").setup({
-  options = {
-    theme = "nightfall",
-  },
+  options = { theme = "nightfall" },
 })
 ```
 
 ## Extras
 
-Nightfall ships matching themes for other tools in all four flavors. See [extras/](extras/).
+Matching themes for [Alacritty](extras/alacritty), [bottom](extras/bottom), [kitty](extras/kitty), [lazygit](extras/lazygit), [niri](extras/niri), [Noctalia](extras/noctalia) and [yazi](extras/yazi).
 
 ## Contributing
 
-Issues and pull requests are welcome.
-
-Install the development tools and list the available tasks with [mise](https://mise.jdx.dev/):
+Issues and pull requests are welcome. Install [mise](https://mise.jdx.dev/), then run:
 
 ```sh
 mise install
-mise tasks
 mise run ci
 ```
 
-Run `mise run test-file tests/test_theme.lua` for a single test file, or
-`mise run generate` to regenerate the documentation and extras.
+Use `mise tasks` to see all tasks, `mise run test-file tests/test_theme.lua` for a single test file, or `mise run generate` to update the help and extras.
 
-Thanks to all the amazing [contributors](https://github.com/2giosangmitom/nightfall.nvim/graphs/contributors) 💛
+Thanks to all contributors 💛
 
 [![Contributors](https://contrib.rocks/image?repo=2giosangmitom/nightfall.nvim)](https://github.com/2giosangmitom/nightfall.nvim/graphs/contributors)

@@ -1,8 +1,4 @@
---- The color of each LSP completion item kind.
----
---- blink.cmp, nvim-cmp and the pickers all show the same kinds under different
---- group prefixes, so the colors live here once and each integration prefixes
---- them with the name its plugin expects.
+--- Shared completion kind colors for completion plugins and pickers.
 
 local M = {}
 
