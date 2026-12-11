@@ -13,6 +13,7 @@ local input = {
   { path = "lua/nightfall/color.lua", module = "nightfall.color" },
   { path = "lua/nightfall/theme.lua", module = "nightfall.theme" },
   { path = "lua/nightfall/lualine.lua", module = "nightfall.lualine" },
+  { path = "lua/nightfall/groups/integrations/fidget.lua", module = "nightfall.groups.integrations.fidget" },
 }
 
 --- Module name to use for each absolute source path.

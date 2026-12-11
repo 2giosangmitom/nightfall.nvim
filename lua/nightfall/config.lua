@@ -124,6 +124,7 @@ M.defaults = {
     bufferline = { enabled = true },
     dap = { enabled = true, ui = true },
     diffview = { enabled = true },
+    fidget = { enabled = true },
     flash = { enabled = true },
     fzf = { enabled = true, style = "bordered" },
     gitsigns = { enabled = true },
