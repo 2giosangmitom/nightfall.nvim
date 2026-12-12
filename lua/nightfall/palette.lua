@@ -97,7 +97,7 @@ function M.get(flavor, overrides)
     bg_statusline = colors.bg_dim,
     bg_highlight = vary_color(colors.bg_alt, { winter = wash(colors.blue, 0.055) }),
     bg_selection = vary_color(colors.bg_alt, { winter = colors.overlay }),
-    bg_visual = vary_color(wash(colors.overlay, 0.9), { maron = wash(colors.overlay, 0.9), winter = colors.overlay }),
+    bg_visual = vary_color(wash(colors.overlay, 0.6), { maron = wash(colors.overlay, 0.4), winter = colors.overlay }),
     bg_search = vary_color(colors.cream, { maron = colors.lime }),
     border_highlight = utils.blend(accent, colors.border, border_alpha),
     border_muted = utils.blend(colors.border, colors.bg, 0.6),
