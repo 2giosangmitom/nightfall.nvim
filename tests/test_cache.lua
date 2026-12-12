@@ -70,7 +70,7 @@ T["fingerprint"]["is stable while the sources are"] = function()
 end
 
 T["fingerprint"]["moves when a source file is rewritten"] = function()
-  local source = "lua/nightfall/color.lua"
+  local source = "lua/nightfall/utils.lua"
   local before = cache.fingerprint()
   local stat = assert(vim.uv.fs_stat(source))
 

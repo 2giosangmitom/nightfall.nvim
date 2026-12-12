@@ -11,6 +11,9 @@ local M = {}
 ---@field styles NightfallStyles
 ---@private
 
+---@class NightfallModulePickerOptions: NightfallIntegrationOptions, NightfallPickerConfig
+---@private
+
 ---@tag NightfallTheme
 ---@class NightfallTheme
 ---@field highlights table<string,table> Groups ready for |nvim_set_hl()|.

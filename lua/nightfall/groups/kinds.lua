@@ -1,5 +1,6 @@
---- Shared completion kind colors for completion plugins and pickers.
+--- Shared completion and symbol kind colors.
 
+local utils = require("nightfall.utils")
 local M = {}
 
 --- The color of every kind, keyed by kind name.
@@ -7,31 +8,29 @@ local M = {}
 ---@param flavor NightfallFlavor
 ---@return table<string,string>
 function M.colors(c, flavor)
-  local deeper = flavor == "deeper-night"
-  local maron = flavor == "maron"
-  local winter = flavor == "winter"
-  local function_fg = deeper and c.green or maron and c.lime or c.teal
-  local property = maron and c.peach or winter and c.blue or c.lavender
-  local type_fg = (deeper or maron) and c.cyan or c.blue
-  local number = flavor == "nightfall" and c.lavender or winter and c.orange or c.teal
-  local constant = deeper and c.cream or maron and c.coral or c.purple
+  local vary_color = utils.vary_color(flavor)
+  local function_fg = vary_color(c.teal, { ["deeper-night"] = c.green, maron = c.lime })
+  local property = vary_color(c.sky, { ["deeper-night"] = c.pink, maron = c.peach, winter = c.cyan })
+  local type_fg = vary_color(c.blue, { ["deeper-night"] = c.cyan, maron = c.cyan })
+  local number = vary_color(c.lavender, { ["deeper-night"] = c.teal, maron = c.teal, winter = c.orange })
+  local constant = vary_color(c.purple, { ["deeper-night"] = c.cream, maron = c.coral })
 
   return {
-    Text = c.silver,
+    Text = vary_color(c.yellow, { maron = c.sand, winter = c.green }),
     Method = function_fg,
     Function = function_fg,
-    Constructor = winter and c.blue or c.cyan,
-    Field = property,
-    Variable = deeper and c.yellow or maron and c.peach or winter and c.fg or c.latte,
+    Constructor = vary_color(c.blue, { ["deeper-night"] = c.sky, maron = c.coral }),
+    Field = vary_color(c.lavender, { ["deeper-night"] = c.sky, maron = c.sand, winter = c.blue }),
+    Variable = vary_color(c.latte, { ["deeper-night"] = c.yellow, maron = c.peach, winter = c.fg }),
     Class = type_fg,
     Interface = type_fg,
-    Module = winter and c.teal or c.cream,
+    Module = vary_color(c.silver, { ["deeper-night"] = c.cream, maron = c.sand, winter = c.teal }),
     Property = property,
     Unit = number,
     Value = number,
     Enum = type_fg,
-    Keyword = deeper and c.coral or maron and c.orange or winter and c.purple or c.pink,
-    Snippet = c.magenta,
+    Keyword = vary_color(c.pink, { ["deeper-night"] = c.coral, maron = c.orange, winter = c.purple }),
+    Snippet = vary_color(c.magenta, { ["deeper-night"] = c.purple, maron = c.coral, winter = c.magenta }),
     Color = c.cyan,
     File = c.sky,
     Reference = c.lime,
@@ -40,8 +39,8 @@ function M.colors(c, flavor)
     Constant = constant,
     Struct = type_fg,
     Event = c.orange,
-    Operator = (deeper or maron) and c.yellow or c.silver,
-    TypeParameter = (deeper or maron) and c.cyan or c.sky,
+    Operator = vary_color(c.silver, { ["deeper-night"] = c.yellow, maron = c.yellow }),
+    TypeParameter = vary_color(c.sky, { ["deeper-night"] = c.cyan, maron = c.cyan }),
   }
 end
 
@@ -58,6 +57,27 @@ function M.groups(c, flavor, prefix)
   end
 
   return result
+end
+
+--- LSP SymbolKind names, used by outline and breadcrumb integrations.
+---@param c NightfallPalette
+---@param flavor NightfallFlavor
+---@return table<string,string>
+function M.symbol_colors(c, flavor)
+  local colors = M.colors(c, flavor)
+  colors.Number = colors.Value
+  for _, name in ipairs({ "Text", "Unit", "Value", "Keyword", "Snippet", "Color", "Reference", "Folder" }) do
+    colors[name] = nil
+  end
+  colors.Array = colors.Class
+  colors.Boolean = colors.Constant
+  colors.Key = colors.Property
+  colors.Namespace = colors.Module
+  colors.Null = colors.Constant
+  colors.Object = colors.Class
+  colors.Package = colors.Module
+  colors.String = utils.vary_color(flavor)(c.yellow, { maron = c.sand, winter = c.green })
+  return colors
 end
 
 return M

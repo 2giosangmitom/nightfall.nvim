@@ -28,7 +28,7 @@ T["flavor"]["preserves each flavor's syntax colors"] = function(flavor)
   local colors = require("nightfall.palette").get(flavor)
   local highlights = build(flavor).highlights
   local expected = {
-    nightfall = { String = colors.yellow, Function = colors.teal, Keyword = colors.pink, Type = colors.blue },
+    nightfall = { String = colors.yellow, Function = colors.green, Keyword = colors.pink, Type = colors.blue },
     ["deeper-night"] = { String = colors.yellow, Function = colors.green, Keyword = colors.coral, Type = colors.cyan },
     maron = { String = colors.sand, Function = colors.lime, Keyword = colors.orange, Type = colors.cyan },
     winter = { String = colors.green, Function = colors.teal, Keyword = colors.purple, Type = colors.blue },
@@ -36,6 +36,40 @@ T["flavor"]["preserves each flavor's syntax colors"] = function(flavor)
   for group, fg in pairs(expected[flavor]) do
     expect.equality(highlights[group].fg, fg, { fail_reason = flavor .. "." .. group })
   end
+end
+
+T["nightfall syntax follows the Evondev color roles"] = function()
+  local c = require("nightfall.palette").get("nightfall")
+  local h = build("nightfall", { styles = { functions = { bold = true }, strings = { italic = true } } }).highlights
+  local expected = {
+    Identifier = c.fg,
+    String = c.yellow,
+    Number = c.lavender,
+    Boolean = c.orange,
+    Constant = c.orange,
+    Function = c.green,
+    Conditional = c.pink,
+    Operator = c.fg,
+    ["@variable.builtin"] = c.orange,
+    ["@variable.parameter"] = c.lavender,
+    ["@property"] = c.lavender,
+    ["@module"] = c.white,
+    ["@function.builtin"] = c.blue,
+    ["@keyword.return"] = c.pink,
+    ["@keyword.operator"] = c.pink,
+    Delimiter = c.gray,
+    Tag = c.cyan,
+    ["@lsp.typemod.function.defaultLibrary"] = c.blue,
+  }
+  for group, fg in pairs(expected) do
+    expect.equality(h[group].fg, fg, { fail_reason = group })
+  end
+  expect.equality(h["@function.call"].link, "Function")
+  expect.equality(h["@keyword.repeat"].link, "Repeat")
+  expect.equality(h.Repeat.fg, c.green)
+  expect.equality(h.Function.bold, true)
+  expect.equality(h["@string"].link, "String")
+  expect.equality(h.String.italic, true)
 end
 
 T["flavor"]["uses palette overrides throughout syntax and integrations"] = function(flavor)
@@ -63,6 +97,69 @@ T["flavor"]["uses palette overrides throughout syntax and integrations"] = funct
   end
   for _, group in ipairs(samples) do
     expect.equality(allowed[highlights[group].fg], true, { fail_reason = flavor .. "." .. group })
+  end
+end
+
+T["flavor"]["shares distinct JSON key colors between vim and treesitter"] = function(flavor)
+  local colors = require("nightfall.palette").get(flavor)
+  local highlights = build(flavor, { styles = { properties = { italic = true } } }).highlights
+  local accents = { nightfall = "cyan", ["deeper-night"] = "lavender", maron = "gold", winter = "blue" }
+  local expected = require("nightfall.utils").blend(colors[accents[flavor]], colors.fg, 0.85)
+
+  expect.equality(highlights.jsonKeyword, nil)
+  expect.equality(highlights.Label.fg, expected)
+  expect.equality(highlights.Label.italic, true)
+  expect.no_equality(highlights.Label.fg, highlights.String.fg)
+  for _, group in ipairs({ "@property.json", "@property.jsonc" }) do
+    expect.equality(highlights[group].link, "Label")
+  end
+  expect.equality(build(flavor, { default_integrations = false }).highlights.jsonKeyword, nil)
+end
+
+T["flavor"]["links equivalent treesitter and vim syntax roles"] = function(flavor)
+  local highlights = build(flavor).highlights
+  local equivalents = {
+    ["@variable"] = "Identifier",
+    ["@constant"] = "Constant",
+    ["@constant.macro"] = "Macro",
+    ["@boolean"] = "Boolean",
+    ["@number"] = "Number",
+    ["@number.float"] = "Float",
+    ["@label"] = "Label",
+    ["@string"] = "String",
+    ["@character"] = "Character",
+    ["@character.special"] = "SpecialChar",
+    ["@type"] = "Type",
+    ["@type.definition"] = "Typedef",
+    ["@function"] = "Function",
+    ["@function.call"] = "Function",
+    ["@function.method"] = "Function",
+    ["@function.method.call"] = "Function",
+    ["@function.macro"] = "Macro",
+    ["@operator"] = "Operator",
+    ["@keyword"] = "Keyword",
+    ["@keyword.function"] = "Keyword",
+    ["@keyword.import"] = "Include",
+    ["@keyword.repeat"] = "Repeat",
+    ["@keyword.debug"] = "Debug",
+    ["@keyword.exception"] = "Exception",
+    ["@keyword.conditional"] = "Conditional",
+    ["@keyword.directive"] = "PreProc",
+    ["@keyword.directive.define"] = "Define",
+    ["@punctuation"] = "Delimiter",
+    ["@punctuation.delimiter"] = "Delimiter",
+    ["@punctuation.bracket"] = "Delimiter",
+    ["@punctuation.special"] = "SpecialChar",
+    ["@comment"] = "Comment",
+    ["@comment.documentation"] = "SpecialComment",
+    ["@comment.todo"] = "Todo",
+    ["@tag"] = "Tag",
+    ["@diff.plus"] = "Added",
+    ["@diff.minus"] = "Removed",
+    ["@diff.delta"] = "Changed",
+  }
+  for capture, group in pairs(equivalents) do
+    expect.equality(highlights[capture], { link = group }, { fail_reason = flavor .. "." .. capture })
   end
 end
 
@@ -111,7 +208,7 @@ T["flavor"]["sets sixteen terminal colors"] = function(flavor)
 end
 
 --- Every user interface group Neovim documents under `:h highlight-groups`, up
---- to and including the ones 0.11 and 0.12 added. The vimscript parser groups
+--- to and including the ones 0.13 added. The vimscript parser groups
 --- and the `User1..9` statusline slots are left out, because a colorscheme has
 --- nothing useful to say about them.
 local EDITOR_GROUPS = {
@@ -148,6 +245,8 @@ local EDITOR_GROUPS = {
   "LineNrAbove",
   "LineNrBelow",
   "MatchParen",
+  "MCursor",
+  "MCursorVisual",
   "Menu",
   "ModeMsg",
   "MoreMsg",
@@ -186,6 +285,7 @@ local EDITOR_GROUPS = {
   "SpellRare",
   "StatusLine",
   "StatusLineNC",
+  "StatusLineRemote",
   "StatusLineTerm",
   "StatusLineTermNC",
   "StderrMsg",
@@ -267,8 +367,8 @@ T["flavor"]["covers every syntax group Neovim documents"] = function(flavor)
   end
 end
 
---- Every capture Neovim documents under treesitter-highlight-groups, plus
---- the two parent captures it gives a default of its own.
+--- Every syntax capture documented by nvim-treesitter's current contributing
+--- guide. Generic parent groups are checked separately as fallback groups.
 local CAPTURES = {
   "@attribute",
   "@attribute.builtin",
@@ -310,7 +410,6 @@ local CAPTURES = {
   "@keyword.return",
   "@keyword.type",
   "@label",
-  "@markup",
   "@markup.heading",
   "@markup.heading.1",
   "@markup.heading.2",
@@ -338,7 +437,6 @@ local CAPTURES = {
   "@number.float",
   "@operator",
   "@property",
-  "@punctuation",
   "@punctuation.bracket",
   "@punctuation.delimiter",
   "@punctuation.special",
@@ -364,11 +462,46 @@ local CAPTURES = {
   "@variable.parameter.builtin",
 }
 
+local FALLBACK_CAPTURES = { "@markup", "@punctuation" }
+
 T["flavor"]["covers every treesitter capture Neovim documents"] = function(flavor)
   local highlights = build(flavor).highlights
 
   for _, capture in ipairs(CAPTURES) do
     expect.equality(highlights[capture] ~= nil, true, { fail_reason = capture .. " is not defined" })
+  end
+end
+
+T["flavor"]["defines generic treesitter fallback groups"] = function(flavor)
+  local highlights = build(flavor).highlights
+
+  for _, capture in ipairs(FALLBACK_CAPTURES) do
+    expect.equality(highlights[capture] ~= nil, true, { fail_reason = capture .. " is not defined" })
+  end
+end
+
+T["flavor"]["gives each flavor a distinct treesitter palette"] = function()
+  local samples = {
+    "@variable.builtin",
+    "@function.builtin",
+    "@type.builtin",
+    "@keyword.coroutine",
+    "@markup.heading.1",
+    "@tag.attribute",
+    "@string.documentation",
+    "@property",
+    "@module",
+  }
+
+  for _, group in ipairs(samples) do
+    local seen = {}
+    for _, flavor in ipairs(require("nightfall").flavors) do
+      local fg = build(flavor).highlights[group].fg
+      expect.equality(seen[fg] == nil, true, {
+        fail_reason = string.format("%s shares %s with %s", flavor, group, seen[fg]),
+      })
+      seen[fg] = flavor
+    end
   end
 end
 

@@ -1,6 +1,6 @@
 --- https://github.com/nvim-neo-tree/neo-tree.nvim
 
-local U = require("nightfall.color")
+local utils = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -10,18 +10,19 @@ local M = {}
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, o, flavor)
+  local vary_color = utils.vary_color(flavor)
   local accent = palette.accent(c, flavor)
-  local panel_bg = U.background(c.bg_dim, o.transparent)
-  local editor_bg = U.background(c.bg, o.transparent)
+  local panel_bg = utils.background(c.bg_sidebar, o.transparent)
+  local editor_bg = utils.background(c.bg, o.transparent)
 
   return {
     NeoTreeNormal = { fg = c.fg, bg = panel_bg },
     NeoTreeNormalNC = { fg = c.fg, bg = panel_bg },
     NeoTreeWinSeparator = { fg = c.border, bg = panel_bg },
-    NeoTreeEndOfBuffer = { fg = c.bg_dim },
+    NeoTreeEndOfBuffer = { fg = c.bg_sidebar },
     NeoTreeFloatTitle = { link = "FloatTitle" },
     NeoTreeFloatBorder = { link = "FloatBorder" },
-    NeoTreeTitleBar = { fg = palette.on_accent(c, flavor), bg = flavor == "maron" and c.peach or accent, bold = true },
+    NeoTreeTitleBar = { fg = palette.on_accent(c, flavor), bg = vary_color(accent, { maron = c.peach }), bold = true },
 
     NeoTreeRootName = { fg = accent, bold = true },
     NeoTreeDirectoryName = { fg = c.fg },
@@ -30,13 +31,13 @@ function M.get(c, o, flavor)
     NeoTreeFileIcon = { fg = c.silver },
     NeoTreeFileNameOpened = { fg = accent, bold = true },
     NeoTreeSymbolicLinkTarget = { fg = c.cyan, italic = true },
-    NeoTreeIndentMarker = { fg = c.border },
+    NeoTreeIndentMarker = { fg = c.border_muted },
     NeoTreeExpander = { fg = c.subtle },
     NeoTreeDimText = { fg = c.subtle },
     NeoTreeDotfile = { fg = c.gray },
     NeoTreeHiddenByName = { fg = c.gray },
     NeoTreeMessage = { fg = c.gray, italic = true },
-    NeoTreeCursorLine = { bg = c.bg_alt },
+    NeoTreeCursorLine = { bg = c.bg_selection },
     NeoTreeBufferNumber = { fg = c.subtle },
     NeoTreeModified = { fg = c.gold },
 

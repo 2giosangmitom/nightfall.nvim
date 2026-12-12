@@ -15,8 +15,27 @@ T["get"]["rejects an unknown flavor"] = function()
   expect.error(function() palette.get("solarized") end, "unknown flavor")
 end
 
-T["get"]["returns the palette untouched without overrides"] = function()
-  expect.equality(palette.get("nightfall"), require("nightfall.palettes.nightfall"))
+T["get"]["preserves base colors without overrides"] = function()
+  local colors = palette.get("nightfall")
+  for name, hex in pairs(require("nightfall.palettes.nightfall")) do
+    expect.equality(colors[name], hex)
+  end
+end
+
+T["get"]["derives semantic colors from overrides and accepts explicit semantic overrides"] = function()
+  local utils = require("nightfall.utils")
+  local colors = palette.get("nightfall", {
+    bg = "#101010",
+    bg_dim = "#080808",
+    border = "#404040",
+    bg_selection = "#303030",
+    error = "#ff1111",
+  })
+  expect.equality(colors.bg_float, "#080808")
+  expect.equality(colors.bg_popup, "#080808")
+  expect.equality(colors.border_muted, utils.blend("#404040", "#101010", 0.6))
+  expect.equality(palette.panel_selection(colors, "nightfall"), "#303030")
+  expect.equality(colors.error, "#ff1111")
 end
 
 T["get"]["applies overrides"] = function() expect.equality(palette.get("nightfall", { bg = "#000000" }).bg, "#000000") end
@@ -84,6 +103,12 @@ local function luminance(hex)
   return 0.2126 * channels[1] + 0.7152 * channels[2] + 0.0722 * channels[3]
 end
 
+local function contrast_ratio(foreground, background)
+  local first = luminance(foreground) + 0.05
+  local second = luminance(background) + 0.05
+  return math.max(first, second) / math.min(first, second)
+end
+
 T["flavor"]["orders its neutrals from darkest to brightest"] = function(flavor)
   local colors = palette.get(flavor)
 
@@ -106,15 +131,111 @@ T["flavor"]["keeps comments and hues readable on its background"] = function(fla
   local colors = palette.get(flavor)
   local background = luminance(colors.bg) + 0.05
 
-  for name, hex in pairs(colors) do
+  for name, hex in pairs(require("nightfall.palettes." .. flavor)) do
     -- The surfaces are backgrounds themselves, so contrast does not apply.
     if not vim.tbl_contains(RAMP, name) or name == "gray" or name == "silver" then
       local contrast = flavor == "winter" and (background / (luminance(hex) + 0.05))
         or ((luminance(hex) + 0.05) / background)
-      expect.equality(contrast >= 4, true, {
+      local minimum = flavor == "winter" and 6 or 4.5
+      expect.equality(contrast >= minimum, true, {
         fail_reason = string.format("%s: %s has too little contrast against the background", flavor, name),
       })
     end
+  end
+end
+
+T["flavor"]["keeps lazy buttons and float borders readable"] = function(flavor)
+  local highlights = require("nightfall.theme").build(flavor, require("nightfall.config").defaults).highlights
+
+  expect.equality(contrast_ratio(highlights.LazyButtonActive.fg, highlights.LazyButtonActive.bg) >= 4.5, true, {
+    fail_reason = flavor .. ".LazyButtonActive",
+  })
+  expect.equality(contrast_ratio(highlights.FloatBorder.fg, highlights.FloatBorder.bg) >= 3, true, {
+    fail_reason = flavor .. ".FloatBorder",
+  })
+end
+
+T["flavor"]["keeps comments readable in visual selections"] = function(flavor)
+  local highlights = require("nightfall.theme").build(flavor, require("nightfall.config").defaults).highlights
+  local fg = luminance(highlights.Comment.fg) + 0.05
+  local bg = luminance(highlights.Visual.bg) + 0.05
+  expect.equality(math.max(fg, bg) / math.min(fg, bg) >= 4.5, true)
+  expect.equality(highlights.VisualNOS.bg, highlights.Visual.bg)
+end
+
+T["flavor"]["keeps unselected completion text and kinds readable"] = function(flavor)
+  local highlights = require("nightfall.theme").build(flavor, require("nightfall.config").defaults).highlights
+  local groups = {
+    "CmpItemAbbr",
+    "CmpItemAbbrDeprecated",
+    "CmpItemAbbrMatch",
+    "CmpItemAbbrMatchFuzzy",
+    "CmpItemMenu",
+    "BlinkCmpLabel",
+    "BlinkCmpLabelDeprecated",
+    "BlinkCmpLabelMatch",
+    "BlinkCmpLabelDetail",
+    "BlinkCmpLabelDescription",
+    "BlinkCmpSource",
+  }
+  for _, kind in ipairs(vim.lsp.protocol.CompletionItemKind) do
+    groups[#groups + 1] = "CmpItemKind" .. kind
+    groups[#groups + 1] = "BlinkCmpKind" .. kind
+  end
+  for _, name in ipairs(groups) do
+    local fg = luminance(highlights[name].fg) + 0.05
+    local menu = vim.startswith(name, "BlinkCmp") and highlights.BlinkCmpMenu or highlights.Pmenu
+    local bg = luminance(menu.bg) + 0.05
+    expect.equality(math.max(fg, bg) / math.min(fg, bg) >= 4.5, true, {
+      fail_reason = string.format("%s: %s on its menu", flavor, name),
+    })
+  end
+end
+
+T["flavor"]["uses a solid readable completion selection even with transparency"] = function(flavor)
+  local colors = palette.get(flavor)
+  local accent = palette.accent(colors, flavor)
+  local on_accent = palette.on_accent(colors, flavor)
+  local fg = luminance(on_accent) + 0.05
+  local bg = luminance(accent) + 0.05
+  expect.equality(math.max(fg, bg) / math.min(fg, bg) >= 4.5, true)
+
+  for _, transparent in ipairs({ false, true }) do
+    local opts = vim.tbl_deep_extend("force", require("nightfall.config").defaults, { transparent = transparent })
+    local highlights = require("nightfall.theme").build(flavor, opts).highlights
+    expect.equality(highlights.PmenuSel, { fg = on_accent, bg = accent, bold = true, blend = 0 })
+    for _, name in ipairs({ "CmpSel", "BlinkCmpMenuSelection", "PmenuKindSel", "PmenuExtraSel" }) do
+      expect.equality(highlights[name], { link = "PmenuSel" })
+    end
+    expect.equality(highlights.PmenuMatchSel.fg, on_accent)
+    expect.equality(highlights.PmenuMatchSel.bg, accent)
+    expect.equality(highlights.PmenuMatchSel.blend, 0)
+  end
+end
+
+T["flavor"]["uses readable picker and sidebar selections"] = function(flavor)
+  local colors = palette.get(flavor)
+  local highlights = require("nightfall.theme").build(flavor, require("nightfall.config").defaults).highlights
+  local selection = palette.panel_selection(colors, flavor)
+  expect.no_equality(selection, colors.bg_dim)
+  for _, name in ipairs({
+    "TelescopeSelection",
+    "SnacksPickerListCursorLine",
+    "FzfLuaFzfCursorLine",
+    "NvimTreeCursorLine",
+    "NeoTreeCursorLine",
+    "DiffviewCursorLine",
+    "AerialLine",
+    "MiniFilesCursorLine",
+    "MiniPickMatchCurrent",
+    "NeogitCursorLine",
+  }) do
+    expect.equality(highlights[name].bg, selection)
+  end
+  for _, hex in ipairs({ colors.fg, colors.latte, palette.accent(colors, flavor), colors.green, colors.red }) do
+    local fg = luminance(hex) + 0.05
+    local bg = luminance(selection) + 0.05
+    expect.equality(math.max(fg, bg) / math.min(fg, bg) >= 4.5, true)
   end
 end
 

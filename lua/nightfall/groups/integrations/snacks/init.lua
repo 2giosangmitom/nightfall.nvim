@@ -8,21 +8,24 @@ local M = {}
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, o, flavor)
-  local result = vim.tbl_extend(
-    "error",
-    require("nightfall.groups.integrations.snacks.windows").get(c, o, flavor),
-    require("nightfall.groups.integrations.snacks.notifier").get(c, o)
-  )
-
-  if o.dashboard then
-    result =
-      vim.tbl_extend("error", result, require("nightfall.groups.integrations.snacks.dashboard").get(c, o, flavor))
-  end
-  if o.indent then
-    result = vim.tbl_extend("error", result, require("nightfall.groups.integrations.snacks.indent").get(c, flavor))
-  end
-  if o.picker then
-    result = vim.tbl_extend("error", result, require("nightfall.groups.integrations.snacks.picker").get(c, o, flavor))
+  local result = {}
+  for module in pairs(require("nightfall.config").defaults.integrations.snacks) do
+    local settings = o[module]
+    if type(settings) == "table" and settings.enabled then
+      local highlights = require("nightfall.groups.integrations.snacks." .. module)
+      result = vim.tbl_extend(
+        "error",
+        result,
+        highlights.get(
+          c,
+          vim.tbl_extend("force", settings, {
+            transparent = o.transparent,
+            styles = o.styles,
+          }),
+          flavor
+        )
+      )
+    end
   end
   return result
 end

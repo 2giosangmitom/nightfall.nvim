@@ -1,7 +1,7 @@
 --- Color palette for the `maron` flavor.
 ---
 --- Beige and dusty earth tones on a near-black background.
----@type NightfallPalette
+---@type NightfallBasePalette
 return {
   -- Surfaces, from the deepest to the most raised.
   bg_dim = "#0c0e11",
@@ -13,8 +13,8 @@ return {
 
   -- Foregrounds, from the quietest to the brightest.
   black = "#07090b",
-  subtle = "#586269",
-  gray = "#6b818c",
+  subtle = "#5d686f",
+  gray = "#778b95",
   silver = "#c0c5c1",
   fg = "#f5f5dc",
   latte = "#fbfbe9",

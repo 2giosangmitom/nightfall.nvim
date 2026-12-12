@@ -1,7 +1,7 @@
 --- Color palette for the `deeper-night` flavor.
 ---
 --- Pastel accents on a blue-black background.
----@type NightfallPalette
+---@type NightfallBasePalette
 return {
   -- Surfaces, from the deepest to the most raised.
   bg_dim = "#080c12",
@@ -13,8 +13,8 @@ return {
 
   -- Foregrounds, from the quietest to the brightest.
   black = "#05080c",
-  subtle = "#4c5480",
-  gray = "#7071b5",
+  subtle = "#59628e",
+  gray = "#8587c5",
   silver = "#c9c9c9",
   fg = "#f8e9e9",
   latte = "#f6f8ff",

@@ -1,7 +1,7 @@
 --- Color palette for the `nightfall` flavor.
 ---
 --- A violet-leaning take on the Dracula family.
----@type NightfallPalette
+---@type NightfallBasePalette
 return {
   -- Surfaces, from the deepest to the most raised.
   bg_dim = "#0e0e1a",
@@ -13,31 +13,31 @@ return {
 
   -- Foregrounds, from the quietest to the brightest.
   black = "#0a0a12",
-  subtle = "#55558f",
-  gray = "#7b7bb5",
-  silver = "#c5c5de",
-  fg = "#e9e9f4",
-  latte = "#f1f2f8",
+  subtle = "#60609a",
+  gray = "#8888bc",
+  silver = "#c8c8e0",
+  fg = "#eaeaf5",
+  latte = "#f2f3f8",
   white = "#f7f7fb",
 
   -- Hues, warm to cool.
-  red = "#ff4860",
-  coral = "#ff6e6e",
-  rose = "#dd9ac2",
-  pink = "#ff6bcb",
-  magenta = "#e2adf2",
-  purple = "#9a86fd",
-  lavender = "#bd93f9",
-  blue = "#2cccff",
-  sky = "#8caaee",
-  cyan = "#8be9fd",
-  teal = "#20e3b2",
+  red = "#ff536a",
+  coral = "#ff7777",
+  rose = "#dfa0c6",
+  pink = "#ff74ce",
+  magenta = "#e4b2f3",
+  purple = "#a08dfd",
+  lavender = "#c199f9",
+  blue = "#39cfff",
+  sky = "#93afef",
+  cyan = "#a0f5ff",
+  teal = "#2de5b7",
   green = "#50fa7b",
-  lime = "#a1e44d",
-  yellow = "#f1fa8c",
-  cream = "#edf7d2",
-  gold = "#fcc737",
-  orange = "#ffb86c",
-  peach = "#f7dba7",
-  sand = "#e5c697",
+  lime = "#a7e658",
+  yellow = "#f2fa93",
+  cream = "#eef7d5",
+  gold = "#fcca43",
+  orange = "#ffbc75",
+  peach = "#f7ddac",
+  sand = "#e7c99d",
 }

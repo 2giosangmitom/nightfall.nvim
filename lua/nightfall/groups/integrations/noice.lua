@@ -1,6 +1,6 @@
 --- https://github.com/folke/noice.nvim
 
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -11,7 +11,7 @@ local M = {}
 ---@return table<string,table>
 function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
-  local float_bg = U.background(c.bg_dim, o.transparent)
+  local float_bg = U.background(c.bg_float, o.transparent)
 
   return {
     NoiceCmdline = { fg = c.fg, bg = float_bg },
@@ -52,11 +52,11 @@ function M.get(c, o, flavor)
     NoiceFormatKind = { fg = c.subtle },
     NoiceFormatDate = { fg = c.subtle },
     NoiceFormatLevelDebug = { fg = c.gray },
-    NoiceFormatLevelError = { fg = c.red },
-    NoiceFormatLevelInfo = { fg = c.sky },
+    NoiceFormatLevelError = { fg = c.error },
+    NoiceFormatLevelInfo = { fg = c.info },
     NoiceFormatLevelOff = { fg = c.subtle },
     NoiceFormatLevelTrace = { fg = c.lavender },
-    NoiceFormatLevelWarn = { fg = c.yellow },
+    NoiceFormatLevelWarn = { fg = c.warning },
   }
 end
 

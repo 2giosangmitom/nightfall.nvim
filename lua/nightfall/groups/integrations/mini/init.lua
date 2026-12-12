@@ -8,16 +8,24 @@ local M = {}
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, o, flavor)
-  local result = require("nightfall.groups.integrations.mini.base").get(c, o, flavor)
-
-  if o.icons then
-    result = vim.tbl_extend("error", result, require("nightfall.groups.integrations.mini.icons").get(c))
-  end
-  if o.trailspace then
-    result = vim.tbl_extend("error", result, require("nightfall.groups.integrations.mini.trailspace").get(c))
-  end
-  if o.indentscope then
-    result = vim.tbl_extend("error", result, require("nightfall.groups.integrations.mini.indentscope").get(c, flavor))
+  local result = {}
+  for module in pairs(require("nightfall.config").defaults.integrations.mini) do
+    local settings = o[module]
+    if type(settings) == "table" and settings.enabled then
+      local highlights = require("nightfall.groups.integrations.mini." .. module)
+      result = vim.tbl_extend(
+        "error",
+        result,
+        highlights.get(
+          c,
+          vim.tbl_extend("force", settings, {
+            transparent = o.transparent,
+            styles = o.styles,
+          }),
+          flavor
+        )
+      )
+    end
   end
   return result
 end

@@ -9,10 +9,14 @@ local M = {}
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, o, flavor)
-  return vim.tbl_extend("error", {
+  local result = {
     NavicText = { fg = c.fg },
     NavicSeparator = { fg = c.border },
-  }, kinds.groups(c, flavor, "NavicIcons"))
+  }
+  for name, color in pairs(kinds.symbol_colors(c, flavor)) do
+    result["NavicIcons" .. name] = { fg = color }
+  end
+  return result
 end
 
 return M

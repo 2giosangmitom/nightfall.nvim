@@ -2,7 +2,7 @@
 
 local kinds = require("nightfall.groups.kinds")
 
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -13,16 +13,15 @@ local M = {}
 ---@return table<string,table>
 function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
-  local on_accent = palette.on_accent(c, flavor)
-  local menu_bg = U.background(c.bg_dim, o.transparent)
+  local menu_bg = U.background(c.bg_popup, o.transparent)
 
   return vim.tbl_extend("error", {
     -- Menu
     BlinkCmpMenu = { fg = c.silver, bg = menu_bg },
     BlinkCmpMenuBorder = { fg = c.border, bg = menu_bg },
-    BlinkCmpMenuSelection = { fg = on_accent, bg = accent, bold = true },
+    BlinkCmpMenuSelection = { link = "PmenuSel" },
     BlinkCmpScrollBarThumb = { bg = c.border },
-    BlinkCmpScrollBarGutter = { bg = c.bg_alt },
+    BlinkCmpScrollBarGutter = { link = "PmenuSbar" },
 
     -- Entries
     BlinkCmpLabel = { fg = c.silver },
@@ -31,14 +30,14 @@ function M.get(c, o, flavor)
     BlinkCmpLabelDetail = { fg = c.gray },
     BlinkCmpLabelDescription = { fg = c.gray },
     BlinkCmpKind = { fg = accent },
-    BlinkCmpSource = { fg = c.subtle, italic = true },
-    BlinkCmpGhostText = { fg = c.subtle, italic = true },
+    BlinkCmpSource = { fg = c.gray, italic = true },
+    BlinkCmpGhostText = { fg = c.gray, italic = true },
 
     -- Documentation
-    BlinkCmpDoc = { fg = c.fg, bg = c.bg_dim },
-    BlinkCmpDocBorder = { fg = c.border, bg = c.bg_dim },
-    BlinkCmpDocSeparator = { fg = c.border, bg = c.bg_dim },
-    BlinkCmpDocCursorLine = { bg = c.bg_alt },
+    BlinkCmpDoc = { fg = c.fg, bg = menu_bg },
+    BlinkCmpDocBorder = { fg = c.border, bg = menu_bg },
+    BlinkCmpDocSeparator = { fg = c.border, bg = menu_bg },
+    BlinkCmpDocCursorLine = { bg = c.bg_highlight },
 
     -- Signature help
     BlinkCmpSignatureHelp = { fg = c.fg, bg = menu_bg },

@@ -1,5 +1,5 @@
 local expect = MiniTest.expect
-local color = require("nightfall.color")
+local color = require("nightfall.utils")
 
 local T = MiniTest.new_set()
 

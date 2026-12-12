@@ -123,9 +123,20 @@ require("nightfall").setup({
   integrations = {
     flash = { enabled = false },
     telescope = { enabled = true, style = "borderless" },
+    snacks = {
+      picker = { style = "borderless" },
+      dashboard = { enabled = false },
+    },
+    mini = {
+      pick = { style = "borderless" },
+      files = { style = "bordered" },
+      tabline = { enabled = true },
+    },
   },
 })
 ```
+
+Snacks and Mini highlights can be configured per module. Set a module to `{ enabled = false }` to disable its highlights. Picker styles support `"bordered"` and `"borderless"`; legacy boolean module settings and `snacks.style` are still accepted.
 
 <details>
 <summary>Enable only selected integrations</summary>

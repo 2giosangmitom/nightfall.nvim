@@ -1,6 +1,6 @@
 --- https://github.com/folke/trouble.nvim
 
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -11,7 +11,7 @@ local M = {}
 ---@return table<string,table>
 function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
-  local bg = U.background(c.bg_dim, o.transparent)
+  local bg = U.background(c.bg_sidebar, o.transparent)
 
   return {
     TroubleNormal = { fg = c.fg, bg = bg },
@@ -25,10 +25,14 @@ function M.get(c, o, flavor)
     TroubleBasename = { fg = c.fg, bold = true },
     TroubleDirectory = { fg = c.gray },
     TroubleIconDirectory = { fg = accent },
-    TroubleIconFilename = { fg = c.silver },
-    TroubleIndent = { fg = c.border },
+    TroubleIconFile = { fg = c.silver },
+    TroubleIndent = { fg = c.border_muted },
     TroubleIndentFoldClosed = { fg = accent },
-    TroubleFoldIcon = { fg = accent },
+    TroubleIndentFoldOpen = { fg = c.gray },
+    TroubleIndentTop = { link = "TroubleIndent" },
+    TroubleIndentMiddle = { link = "TroubleIndent" },
+    TroubleIndentLast = { link = "TroubleIndent" },
+    TroubleIndentWs = { link = "TroubleIndent" },
     TroublePreview = { bg = c.overlay },
   }
 end

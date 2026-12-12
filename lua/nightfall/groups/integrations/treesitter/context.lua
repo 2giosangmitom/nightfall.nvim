@@ -1,5 +1,5 @@
 --- https://github.com/nvim-treesitter/nvim-treesitter-context
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
 local M = {}
 
 ---@param c NightfallPalette

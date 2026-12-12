@@ -1,170 +1,119 @@
 --- Highlights for the language-agnostic syntax groups. See `:h group-name`.
 
-local U = require("nightfall.color")
+local utils = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
-
--- Palette keys for the syntax groups whose colors differ between flavors.
-local FLAVOR_COLORS = {
-  nightfall = {
-    Constant = "purple",
-    String = "yellow",
-    Character = "peach",
-    Number = "lavender",
-    Boolean = "lavender",
-    Identifier = "latte",
-    Function = "teal",
-    Statement = "pink",
-    Conditional = "pink",
-    Repeat = "green",
-    Operator = "silver",
-    Keyword = "pink",
-    Exception = "coral",
-    PreProc = "sky",
-    Include = "pink",
-    Type = "blue",
-    StorageClass = "cyan",
-    Special = "cyan",
-    SpecialChar = "coral",
-    Tag = "magenta",
-    Delimiter = "silver",
-  },
-  ["deeper-night"] = {
-    Constant = "cream",
-    String = "yellow",
-    Character = "purple",
-    Number = "teal",
-    Boolean = "pink",
-    Identifier = "yellow",
-    Function = "green",
-    Statement = "purple",
-    Conditional = "purple",
-    Repeat = "cyan",
-    Operator = "yellow",
-    Keyword = "coral",
-    Exception = "blue",
-    PreProc = "pink",
-    Include = "cyan",
-    Type = "cyan",
-    StorageClass = "cyan",
-    Special = "sky",
-    SpecialChar = "coral",
-    Tag = "magenta",
-    Delimiter = "lavender",
-  },
-  maron = {
-    Constant = "coral",
-    String = "sand",
-    Character = "cyan",
-    Number = "teal",
-    Boolean = "sky",
-    Identifier = "peach",
-    Function = "lime",
-    Statement = "green",
-    Conditional = "pink",
-    Repeat = "cyan",
-    Operator = "yellow",
-    Keyword = "orange",
-    Exception = "blue",
-    PreProc = "pink",
-    Include = "cyan",
-    Type = "cyan",
-    StorageClass = "cyan",
-    Special = "lavender",
-    SpecialChar = "coral",
-    Tag = "magenta",
-    Delimiter = "lavender",
-  },
-  winter = {
-    Constant = "purple",
-    String = "green",
-    Character = "cyan",
-    Number = "orange",
-    Boolean = "magenta",
-    Identifier = "fg",
-    Function = "teal",
-    Statement = "magenta",
-    Conditional = "purple",
-    Repeat = "teal",
-    Operator = "silver",
-    Keyword = "purple",
-    Exception = "red",
-    PreProc = "blue",
-    Include = "cyan",
-    Type = "blue",
-    StorageClass = "purple",
-    Special = "cyan",
-    SpecialChar = "orange",
-    Tag = "rose",
-    Delimiter = "silver",
-  },
-}
 
 ---@param c NightfallPalette
 ---@param o NightfallOptions
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, o, flavor)
+  local vary_color = utils.vary_color(flavor)
   local styles = o.styles or {}
-  local keys = FLAVOR_COLORS[flavor]
-  local fg = {}
-  for group, key in pairs(keys) do
-    fg[group] = c[key]
-  end
+  local type_fg = vary_color(c.blue, { ["deeper-night"] = c.cyan, maron = c.cyan })
 
   return {
     Comment = { fg = c.gray, style = styles.comments },
-    SpecialComment = { fg = U.lighten(c.gray, 0.7, c.silver), style = styles.comments },
+    SpecialComment = { fg = utils.lighten(c.gray, 0.7, c.silver), style = styles.comments },
 
-    Constant = { fg = fg.Constant, style = styles.constants },
-    String = { fg = fg.String, style = styles.strings },
-    Character = { fg = fg.Character, style = styles.characters },
-    Number = { fg = fg.Number, style = styles.numbers },
+    Constant = {
+      fg = vary_color(c.purple, { nightfall = c.orange, ["deeper-night"] = c.cream, maron = c.coral }),
+      style = styles.constants,
+    },
+    String = {
+      fg = vary_color(c.yellow, { maron = c.sand, winter = c.green }),
+      style = styles.strings,
+    },
+    Character = {
+      fg = vary_color(
+        c.peach,
+        { nightfall = c.lavender, ["deeper-night"] = c.purple, maron = c.cyan, winter = c.cyan }
+      ),
+      style = styles.characters,
+    },
+    Number = {
+      fg = vary_color(c.lavender, { ["deeper-night"] = c.teal, maron = c.teal, winter = c.orange }),
+      style = styles.numbers,
+    },
     Float = { link = "Number" },
     Boolean = {
-      fg = fg.Boolean,
+      fg = vary_color(c.coral, { nightfall = c.orange, ["deeper-night"] = c.pink, maron = c.sky, winter = c.magenta }),
       style = styles.booleans,
     },
 
     Identifier = {
-      fg = fg.Identifier,
+      fg = vary_color(c.latte, { nightfall = c.fg, ["deeper-night"] = c.yellow, maron = c.peach, winter = c.fg }),
       style = styles.variables,
     },
-    Function = { fg = fg.Function, style = styles.functions },
+    Function = {
+      fg = vary_color(c.teal, { nightfall = c.green, ["deeper-night"] = c.green, maron = c.lime }),
+      style = styles.functions,
+    },
 
-    Statement = { fg = fg.Statement },
-    Conditional = { fg = fg.Conditional, style = styles.conditionals },
-    Repeat = { fg = fg.Repeat, style = styles.loops },
-    Label = { fg = c.coral },
-    Operator = { fg = fg.Operator, style = styles.operators },
+    Statement = {
+      fg = vary_color(
+        c.pink,
+        { nightfall = c.lavender, ["deeper-night"] = c.purple, maron = c.green, winter = c.magenta }
+      ),
+    },
+    Conditional = { fg = vary_color(c.purple, { nightfall = c.pink, maron = c.pink }), style = styles.conditionals },
+    Repeat = {
+      fg = vary_color(c.green, { ["deeper-night"] = c.cyan, maron = c.cyan, winter = c.teal }),
+      style = styles.loops,
+    },
+    Label = {
+      fg = utils.blend(
+        vary_color(c.cyan, { ["deeper-night"] = c.lavender, maron = c.gold, winter = c.blue }),
+        c.fg,
+        0.85
+      ),
+      style = styles.properties,
+    },
+    Operator = {
+      fg = vary_color(c.silver, { nightfall = c.fg, ["deeper-night"] = c.yellow, maron = c.yellow }),
+      style = styles.operators,
+    },
     Keyword = {
-      fg = fg.Keyword,
+      fg = vary_color(c.pink, { ["deeper-night"] = c.coral, maron = c.orange, winter = c.purple }),
       style = styles.keywords,
     },
-    Exception = { fg = fg.Exception, style = styles.exceptions },
+    Exception = {
+      fg = vary_color(c.red, { nightfall = c.lavender, ["deeper-night"] = c.blue, maron = c.blue }),
+      style = styles.exceptions,
+    },
 
-    PreProc = { fg = fg.PreProc },
-    Include = { fg = fg.Include },
-    Define = { link = "PreProc" },
-    Macro = { link = "PreProc" },
+    PreProc = {
+      fg = vary_color(c.sky, { nightfall = c.cyan, ["deeper-night"] = c.pink, maron = c.pink, winter = c.blue }),
+    },
+    Include = { fg = vary_color(c.pink, { ["deeper-night"] = c.lavender, maron = c.teal, winter = c.blue }) },
+    Define = { link = vary_color("PreProc", { nightfall = "Keyword" }) },
+    Macro = vary_color({ link = "PreProc" }, { nightfall = { fg = c.lavender, style = styles.functions } }),
     PreCondit = { link = "PreProc" },
 
-    Type = { fg = fg.Type, style = styles.types },
-    StorageClass = { fg = fg.StorageClass },
-    Structure = { fg = fg.Type },
-    Typedef = { link = "Type" },
+    Type = { fg = type_fg, style = styles.types },
+    StorageClass = {
+      fg = vary_color(c.lavender, { nightfall = c.cyan, ["deeper-night"] = c.cyan, maron = c.cyan, winter = c.purple }),
+    },
+    Structure = { fg = vary_color(type_fg, { nightfall = c.pink }) },
+    Typedef = vary_color({ link = "Type" }, { nightfall = { fg = c.cyan, style = styles.types } }),
 
-    Special = { fg = fg.Special },
-    SpecialChar = { fg = fg.SpecialChar },
-    Tag = { fg = fg.Tag },
-    Delimiter = { fg = fg.Delimiter },
-    Debug = { fg = flavor == "winter" and c.magenta or c.purple },
+    Special = { fg = vary_color(c.cyan, { ["deeper-night"] = c.sky, maron = c.lavender }) },
+    SpecialChar = { fg = vary_color(c.coral, { nightfall = c.cyan, winter = c.orange }) },
+    Tag = { fg = vary_color(c.magenta, { nightfall = c.cyan, ["deeper-night"] = c.rose, maron = c.coral }) },
+    Delimiter = {
+      fg = vary_color(
+        c.silver,
+        { nightfall = c.gray, ["deeper-night"] = c.lavender, maron = c.cream, winter = c.gray }
+      ),
+    },
+    Debug = { fg = vary_color(c.purple, { winter = c.magenta }) },
 
     Underlined = { fg = palette.accent(c, flavor), underline = true },
     Ignore = { fg = c.subtle },
     Error = { fg = c.red },
-    Todo = { fg = palette.on_accent(c, flavor), bg = c.sky, bold = true },
+    Todo = { fg = palette.on_accent(c, flavor), bg = c.cyan, bold = true },
 
     -- Diff summary groups, used by `:h diff` and by plugins showing hunks.
     Added = { fg = c.green },

@@ -19,8 +19,16 @@ function M.get(c, o, flavor)
     OilLinkTarget = { fg = c.gray, italic = true },
     OilSocket = { fg = c.magenta },
     OilHidden = { fg = c.subtle },
-    OilSize = { fg = c.gray },
-    OilMtime = { fg = c.gray },
+    OilEmpty = { fg = c.gray },
+    OilDirHidden = { fg = c.gray, bold = true },
+    OilSocketHidden = { fg = c.gray },
+    OilFileHidden = { fg = c.gray },
+    OilOrphanLink = { fg = c.red, italic = true },
+    OilLinkHidden = { fg = c.gray, italic = true },
+    OilOrphanLinkHidden = { fg = c.red, italic = true },
+    OilOrphanLinkTarget = { fg = c.red, italic = true },
+    OilLinkTargetHidden = { fg = c.gray, italic = true },
+    OilOrphanLinkTargetHidden = { fg = c.red, italic = true },
 
     OilCreate = { fg = c.green },
     OilCopy = { fg = c.sky },
@@ -31,15 +39,6 @@ function M.get(c, o, flavor)
     OilTrash = { fg = c.orange },
     OilTrashSourcePath = { fg = c.gray },
     OilRestore = { fg = c.teal },
-
-    OilTypeDir = { fg = accent },
-    OilTypeFile = { fg = c.silver },
-    OilTypeLink = { fg = c.cyan },
-    OilTypeSocket = { fg = c.magenta },
-    OilPermissionNone = { fg = c.subtle },
-    OilPermissionRead = { fg = c.yellow },
-    OilPermissionWrite = { fg = c.red },
-    OilPermissionExecute = { fg = c.green },
   }
 end
 

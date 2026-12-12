@@ -50,7 +50,7 @@ return function(c, flavor)
     {
       "styles.widgets",
       {
-        { "border_colour", c.silver },
+        { "border_colour", c.border },
         { "selected_border_colour", accent },
         { "widget_title", c.silver },
         { "text", c.fg },

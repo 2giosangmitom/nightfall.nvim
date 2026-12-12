@@ -1,6 +1,6 @@
 --- https://github.com/akinsho/bufferline.nvim
 
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -12,7 +12,7 @@ local M = {}
 function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
 
-  local fill_bg = U.background(c.bg_dim, o.transparent)
+  local fill_bg = U.background(c.bg_statusline, o.transparent)
   local plain_bg = U.background(c.bg_alt, o.transparent)
   local current_bg = U.background(c.bg, o.transparent)
 
@@ -28,15 +28,15 @@ function M.get(c, o, flavor)
     BufferLineBackground = { fg = c.subtle, bg = plain_bg },
     BufferLineIndicatorSelected = { fg = accent, bg = current_bg },
     BufferLineIndicatorVisible = { fg = c.border, bg = plain_bg },
-    BufferLineSeparator = { fg = c.bg_dim, bg = plain_bg },
-    BufferLineSeparatorVisible = { fg = c.bg_dim, bg = plain_bg },
-    BufferLineSeparatorSelected = { fg = c.bg_dim, bg = current_bg },
+    BufferLineSeparator = { fg = c.bg_statusline, bg = plain_bg },
+    BufferLineSeparatorVisible = { fg = c.bg_statusline, bg = plain_bg },
+    BufferLineSeparatorSelected = { fg = c.bg_statusline, bg = current_bg },
     BufferLineOffsetSeparator = { fg = c.border, bg = fill_bg },
     BufferLineTruncMarker = { fg = c.border, bg = fill_bg },
     BufferLineTab = { fg = c.subtle, bg = plain_bg },
     BufferLineTabSelected = { fg = palette.on_accent(c, flavor), bg = accent, bold = true },
-    BufferLineTabSeparator = { fg = c.bg_dim, bg = plain_bg },
-    BufferLineTabSeparatorSelected = { fg = c.bg_dim, bg = accent },
+    BufferLineTabSeparator = { fg = c.bg_statusline, bg = plain_bg },
+    BufferLineTabSeparatorSelected = { fg = c.bg_statusline, bg = accent },
     BufferLineTabClose = { fg = c.red, bg = fill_bg },
   }
 

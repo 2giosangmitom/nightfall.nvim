@@ -2,7 +2,7 @@
 
 local kinds = require("nightfall.groups.kinds")
 
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -14,15 +14,22 @@ local M = {}
 function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
 
-  return vim.tbl_extend("error", {
-    AerialNormal = { fg = c.fg, bg = U.background(c.bg_dim, o.transparent) },
-    AerialLine = { bg = c.overlay, bold = true },
+  local result = {
+    AerialNormal = { fg = c.fg, bg = U.background(c.bg_sidebar, o.transparent) },
+    AerialLine = { bg = c.bg_selection, bold = true },
     AerialLineNC = { bg = c.bg_alt },
-    AerialGuide = { fg = c.border },
-    AerialGuide1 = { fg = c.border },
+    AerialGuide = { fg = c.border_muted },
+    AerialGuide1 = { fg = c.border_muted },
     AerialGuide2 = { fg = c.subtle },
     AerialGuide3 = { fg = accent },
-  }, kinds.groups(c, flavor, "Aerial"))
+    AerialPrivate = { fg = c.gray },
+    AerialProtected = { fg = c.gray },
+  }
+  for name, color in pairs(kinds.symbol_colors(c, flavor)) do
+    result["Aerial" .. name] = { fg = color }
+    result["Aerial" .. name .. "Icon"] = { link = "Aerial" .. name }
+  end
+  return result
 end
 
 return M

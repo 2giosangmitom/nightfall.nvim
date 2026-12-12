@@ -1,6 +1,6 @@
 --- https://github.com/MeanderingProgrammer/render-markdown.nvim
 
-local U = require("nightfall.color")
+local utils = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -10,16 +10,20 @@ local M = {}
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, o, flavor)
+  local vary_color = utils.vary_color(flavor)
   local accent = palette.accent(c, flavor)
-  local code_bg = U.background(c.bg_alt, o.transparent)
-  local link = flavor == "winter" and c.blue or c.cyan
+  local code_bg = utils.background(c.bg_alt, o.transparent)
+  local link = vary_color(c.cyan, { winter = c.blue })
 
-  --- Colors for the six heading levels, matching `@markup.heading.N`.
-  local headings = { flavor == "winter" and c.teal or c.green, c.pink, c.gold, c.lime, c.blue, c.cream }
+  --- Colors for the six rendered heading levels.
+  local headings = { vary_color(c.green, { winter = c.teal }), c.pink, c.gold, c.lime, c.blue, c.cream }
 
   local result = {
     RenderMarkdownCode = { bg = code_bg },
-    RenderMarkdownCodeInline = { fg = flavor == "winter" and c.green or c.cream, bg = c.surface },
+    RenderMarkdownCodeFallback = { fg = c.fg },
+    RenderMarkdownCodeInfo = { fg = c.gray },
+    RenderMarkdownPadding = { bg = utils.background(c.bg, o.transparent) },
+    RenderMarkdownCodeInline = { fg = vary_color(c.cream, { winter = c.green }), bg = c.surface },
     RenderMarkdownCodeBorder = { fg = c.border, bg = code_bg },
     RenderMarkdownBullet = { fg = accent },
     RenderMarkdownDash = { fg = c.border },
@@ -27,10 +31,11 @@ function M.get(c, o, flavor)
     RenderMarkdownIndent = { fg = c.border },
     RenderMarkdownSign = { fg = c.border },
     RenderMarkdownMath = {
-      fg = flavor == "nightfall" and c.lavender or flavor == "winter" and c.orange or c.teal,
+      fg = vary_color(c.teal, { nightfall = c.lavender, winter = c.orange }),
       italic = true,
     },
     RenderMarkdownLink = { fg = link, underline = true },
+    RenderMarkdownLinkTitle = { fg = link },
     RenderMarkdownWikiLink = { fg = link, underline = true },
     RenderMarkdownHtmlComment = { link = "Comment" },
     RenderMarkdownInlineHighlight = { fg = palette.on_accent(c, flavor), bg = c.gold },
@@ -51,8 +56,9 @@ function M.get(c, o, flavor)
   }
 
   for level, fg in ipairs(headings) do
+    result["RenderMarkdownQuote" .. level] = { fg = fg }
     result["RenderMarkdownH" .. level] = { fg = fg, bold = true }
-    result["RenderMarkdownH" .. level .. "Bg"] = { fg = fg, bg = U.blend(fg, c.bg, 0.14), bold = true }
+    result["RenderMarkdownH" .. level .. "Bg"] = { fg = fg, bg = utils.blend(fg, c.bg, 0.14), bold = true }
   end
 
   return result

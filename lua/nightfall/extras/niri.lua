@@ -1,9 +1,11 @@
+local utils = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 ---@param c NightfallPalette
 ---@param flavor NightfallFlavor
 ---@return string[]
 return function(c, flavor)
+  local vary_color = utils.vary_color(flavor)
   local accent = palette.accent(c, flavor)
   local lines = {
     "layout {",
@@ -15,7 +17,7 @@ return function(c, flavor)
       "",
       "    " .. section .. " {",
       string.format('        active-color "%s"', accent),
-      string.format('        inactive-color "%s"', flavor == "winter" and c.subtle or c.border),
+      string.format('        inactive-color "%s"', vary_color(c.border, { winter = c.subtle })),
       string.format('        urgent-color "%s"', c.red),
       "    }",
     })

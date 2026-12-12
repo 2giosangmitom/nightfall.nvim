@@ -1,5 +1,5 @@
 --- Dashboard highlights.
-local U = require("nightfall.color")
+local utils = require("nightfall.utils")
 local palette = require("nightfall.palette")
 local M = {}
 
@@ -8,16 +8,17 @@ local M = {}
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, o, flavor)
+  local vary_color = utils.vary_color(flavor)
   local accent = palette.accent(c, flavor)
   return {
-    SnacksDashboardNormal = { fg = c.fg, bg = U.background(c.bg, o.transparent) },
+    SnacksDashboardNormal = { fg = c.fg, bg = utils.background(c.bg, o.transparent) },
     SnacksDashboardHeader = {
-      fg = flavor == "deeper-night" and c.blue or flavor == "maron" and c.peach or accent,
+      fg = vary_color(accent, { ["deeper-night"] = c.blue, maron = c.peach }),
       bold = true,
     },
     SnacksDashboardTitle = { fg = c.teal, bold = true },
     SnacksDashboardIcon = { fg = c.pink },
-    SnacksDashboardKey = { fg = flavor == "deeper-night" and c.pink or flavor == "maron" and c.cyan or c.blue },
+    SnacksDashboardKey = { fg = vary_color(c.blue, { ["deeper-night"] = c.pink, maron = c.cyan }) },
     SnacksDashboardDesc = { fg = c.fg },
     SnacksDashboardFile = { fg = c.sky },
     SnacksDashboardDir = { fg = c.gray },

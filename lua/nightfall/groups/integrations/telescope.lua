@@ -1,6 +1,6 @@
 --- https://github.com/nvim-telescope/telescope.nvim
 
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -14,15 +14,16 @@ local M = {}
 function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
   local on_accent = palette.on_accent(c, flavor)
-  local sunken = U.background(c.bg_dim, o.transparent)
-  local prompt_bg = U.background(c.surface, o.transparent)
+  local selection = c.bg_selection
+  local sunken = U.background(c.bg_float, o.transparent)
+  local prompt_bg = U.background(c.bg_prompt, o.transparent)
 
   local styles = {
     bordered = {
       TelescopeNormal = { link = "NormalFloat" },
       TelescopeBorder = { link = "FloatBorder" },
       TelescopePromptNormal = { link = "NormalFloat" },
-      TelescopePromptBorder = { fg = accent, bg = sunken },
+      TelescopePromptBorder = { link = "FloatBorder" },
       TelescopePromptTitle = { fg = accent, bold = true },
       TelescopeResultsTitle = { fg = c.teal, bold = true },
       TelescopePreviewTitle = { fg = c.green, bold = true },
@@ -31,7 +32,7 @@ function M.get(c, o, flavor)
       TelescopeNormal = { fg = c.fg, bg = sunken },
       TelescopeBorder = { fg = sunken, bg = sunken },
       TelescopePromptNormal = { fg = c.fg, bg = prompt_bg },
-      TelescopePromptBorder = { fg = c.surface, bg = prompt_bg },
+      TelescopePromptBorder = { fg = prompt_bg, bg = prompt_bg },
       TelescopePromptTitle = { fg = on_accent, bg = accent, bold = true },
       TelescopeResultsTitle = { fg = on_accent, bg = c.teal, bold = true },
       TelescopePreviewTitle = { fg = on_accent, bg = c.green, bold = true },
@@ -45,9 +46,9 @@ function M.get(c, o, flavor)
 
   return vim.tbl_extend("error", {
     TelescopeMatching = { fg = accent, bold = true },
-    TelescopeSelection = { fg = c.latte, bg = c.overlay, bold = true },
-    TelescopeSelectionCaret = { fg = accent, bg = c.overlay },
-    TelescopeMultiSelection = { fg = c.teal, bg = c.overlay },
+    TelescopeSelection = { fg = c.latte, bg = selection, bold = true },
+    TelescopeSelectionCaret = { fg = accent, bg = selection },
+    TelescopeMultiSelection = { fg = c.teal, bg = selection },
     TelescopeMultiIcon = { fg = c.teal },
     TelescopePromptPrefix = { fg = accent },
     TelescopePromptCounter = { fg = c.gray },

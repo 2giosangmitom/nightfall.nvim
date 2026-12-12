@@ -39,7 +39,7 @@
 ---@tag nightfall-fidget
 ---@toc_entry Fidget
 
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -51,7 +51,7 @@ local M = {}
 ---@private
 function M.get(c, o, flavor)
   return {
-    FidgetTask = { fg = c.fg, bg = U.background(c.bg_dim, o.transparent) },
+    FidgetTask = { fg = c.fg, bg = U.background(c.bg_float, o.transparent) },
     FidgetTitle = { fg = palette.accent(c, flavor), bold = true },
   }
 end

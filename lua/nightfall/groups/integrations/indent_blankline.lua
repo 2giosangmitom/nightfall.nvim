@@ -1,6 +1,5 @@
 --- https://github.com/lukas-reineke/indent-blankline.nvim
 
-local U = require("nightfall.color")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -11,8 +10,8 @@ local M = {}
 ---@return table<string,table>
 function M.get(c, o, flavor)
   return {
-    IblIndent = { fg = U.blend(c.border, c.bg, 0.6) },
-    IblWhitespace = { fg = U.blend(c.border, c.bg, 0.6) },
+    IblIndent = { fg = c.border_muted },
+    IblWhitespace = { fg = c.border_muted },
     IblScope = { fg = palette.accent(c, flavor) },
   }
 end

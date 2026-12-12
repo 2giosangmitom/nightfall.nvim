@@ -1,6 +1,6 @@
 --- https://github.com/folke/lazy.nvim
 
-local U = require("nightfall.color")
+local utils = require("nightfall.utils")
 local palette = require("nightfall.palette")
 local M = {}
 
@@ -9,17 +9,18 @@ local M = {}
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, o, flavor)
+  local vary_color = utils.vary_color(flavor)
   local accent = palette.accent(c, flavor)
 
   return {
     LazyNormal = { link = "NormalFloat" },
     LazyButton = { fg = c.silver, bg = c.surface },
     LazyButtonActive = {
-      fg = flavor == "winter" and c.fg or c.silver,
-      bg = flavor == "winter" and c.overlay or U.lighten(c.surface, 0.875),
+      fg = vary_color(c.silver, { winter = c.fg }),
+      bg = vary_color(utils.lighten(c.surface, 0.875), { winter = c.overlay }),
       bold = true,
     },
-    LazyH1 = { fg = palette.on_accent(c, flavor), bg = flavor == "maron" and c.yellow or accent, bold = true },
+    LazyH1 = { fg = palette.on_accent(c, flavor), bg = vary_color(accent, { maron = c.yellow }), bold = true },
     LazyH2 = { fg = accent, bold = true },
     LazyComment = { link = "Comment" },
     LazyProp = { fg = c.gray },
@@ -37,13 +38,13 @@ function M.get(c, o, flavor)
     LazyCommitScope = { fg = c.teal, italic = true },
     LazyCommitType = { fg = c.yellow, bold = true },
     LazyTaskOutput = { fg = c.fg },
-    LazyTaskError = { fg = c.red },
     LazyReasonCmd = { fg = c.cream },
     LazyReasonEvent = { fg = c.yellow },
     LazyReasonFt = { fg = c.green },
     LazyReasonImport = { fg = c.blue },
     LazyReasonKeys = { fg = c.teal },
     LazyReasonPlugin = { fg = c.purple },
+    LazyReasonRequire = { fg = c.peach },
     LazyReasonRuntime = { fg = c.orange },
     LazyReasonSource = { fg = c.cyan },
     LazyReasonStart = { fg = c.pink },

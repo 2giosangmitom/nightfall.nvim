@@ -1,6 +1,6 @@
 --- Neovim diagnostics, including virtual lines added in 0.11.
 
-local U = require("nightfall.color")
+local utils = require("nightfall.utils")
 
 local M = {}
 
@@ -14,10 +14,10 @@ local SEVERITIES = { "Error", "Warn", "Info", "Hint", "Ok" }
 function M.get(c, flavor)
   --- The color of each severity.
   local severity = {
-    Error = c.red,
-    Warn = c.yellow,
-    Info = flavor == "maron" and c.purple or c.sky,
-    Hint = c.cyan,
+    Error = c.error,
+    Warn = c.warning,
+    Info = c.info,
+    Hint = c.hint,
     Ok = c.green,
   }
 
@@ -29,7 +29,7 @@ function M.get(c, flavor)
 
   for _, name in ipairs(SEVERITIES) do
     local fg = severity[name]
-    local wash = U.blend(fg, c.bg, 0.14)
+    local wash = utils.blend(fg, c.bg, 0.14)
 
     result["Diagnostic" .. name] = { fg = fg }
     result["DiagnosticSign" .. name] = { fg = fg }

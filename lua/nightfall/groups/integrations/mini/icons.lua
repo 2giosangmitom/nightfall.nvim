@@ -2,8 +2,10 @@
 local M = {}
 
 ---@param c NightfallPalette
+---@param o NightfallIntegrationOptions
+---@param flavor NightfallFlavor
 ---@return table<string,table>
-function M.get(c)
+function M.get(c, o, flavor)
   return {
     MiniIconsAzure = { fg = c.sky },
     MiniIconsBlue = { fg = c.blue },

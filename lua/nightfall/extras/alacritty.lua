@@ -1,4 +1,4 @@
-local color = require("nightfall.color")
+local color = require("nightfall.utils")
 local palette = require("nightfall.palette")
 local terminal = require("nightfall.groups.terminal")
 local toml = require("nightfall.extras.toml")

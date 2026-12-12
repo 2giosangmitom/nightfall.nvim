@@ -65,7 +65,14 @@ T["load"]["detects lazy plugins without setup or loading the plugins"] = functio
   }) do
     expect.equality(has(group), true, { fail_reason = group })
   end
-  for _, group in ipairs({ "NeoTreeNormal", "MiniTrailspace", "DapUIType", "TreesitterContext" }) do
+  for _, group in ipairs({
+    "NeoTreeNormal",
+    "MiniTrailspace",
+    "MiniTablineCurrent",
+    "MiniFilesNormal",
+    "DapUIType",
+    "TreesitterContext",
+  }) do
     expect.equality(has(group), false, { fail_reason = group })
   end
   expect.equality(child.lua_get("package.loaded.flash == nil and package.loaded.dap == nil"), true)
@@ -97,7 +104,12 @@ T["load"]["detects pckr plugins and respects explicit overrides"] = function()
   ]])
   local integrations = child.lua_get('require("nightfall.config").get().integrations')
   expect.equality(integrations.dap, { enabled = true, ui = true })
-  expect.equality(integrations.mini, { enabled = true, icons = false, trailspace = true, indentscope = true })
+  local mini = vim.tbl_deep_extend(
+    "force",
+    require("nightfall.config").defaults.integrations.mini,
+    { icons = { enabled = false } }
+  )
+  expect.equality(integrations.mini, mini)
   expect.equality(integrations.treesitter, { enabled = true, context = false })
   expect.equality(integrations.flash.enabled, false)
   expect.equality(integrations.telescope, { enabled = true, style = "borderless" })

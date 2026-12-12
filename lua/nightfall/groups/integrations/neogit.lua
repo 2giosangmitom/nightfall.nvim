@@ -1,6 +1,6 @@
 --- https://github.com/NeogitOrg/neogit
 
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -11,6 +11,8 @@ local M = {}
 ---@return table<string,table>
 function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
+  local on_accent = palette.on_accent(c, flavor)
+  local selection = c.bg_selection
 
   return {
     NeogitBranch = { fg = c.magenta, bold = true },
@@ -20,17 +22,31 @@ function M.get(c, o, flavor)
     NeogitFold = { fg = c.border },
     NeogitFilePath = { fg = c.sky, italic = true },
     NeogitSectionHeader = { fg = accent, bold = true },
-    NeogitCommitViewHeader = { fg = palette.on_accent(c, flavor), bg = c.teal, bold = true },
-    NeogitCursorLine = { bg = c.bg_alt },
+    NeogitCommitViewHeader = { fg = on_accent, bg = c.teal, bold = true },
+    NeogitCursorLine = { bg = selection },
 
     NeogitHunkHeader = { fg = c.silver, bg = c.surface },
-    NeogitHunkHeaderHighlight = { fg = accent, bg = c.overlay, bold = true },
+    NeogitHunkHeaderHighlight = { fg = on_accent, bg = accent, bold = true },
+    NeogitHunkHeaderCursor = { link = "NeogitHunkHeaderHighlight" },
+    NeogitHunkMergeHeader = { fg = c.teal, bg = c.surface, bold = true },
+    NeogitHunkMergeHeaderHighlight = { fg = on_accent, bg = c.teal, bold = true },
+    NeogitHunkMergeHeaderCursor = { link = "NeogitHunkMergeHeaderHighlight" },
+    NeogitDiffHeader = { fg = accent, bg = c.surface, bold = true },
+    NeogitDiffHeaderHighlight = { fg = on_accent, bg = accent, bold = true },
+    NeogitFloatHeader = { fg = c.fg, bg = U.background(c.bg_float, o.transparent), bold = true },
+    NeogitFloatHeaderHighlight = { fg = on_accent, bg = accent, bold = true },
     NeogitDiffContext = { bg = U.background(c.bg, o.transparent) },
-    NeogitDiffContextHighlight = { bg = c.bg_alt },
-    NeogitDiffAdd = { fg = c.green, bg = U.blend(c.green, c.bg, 0.1) },
+    NeogitDiffContextHighlight = { bg = selection },
+    NeogitDiffAdd = { fg = c.green, bg = c.diff_add },
     NeogitDiffAddHighlight = { fg = c.green, bg = U.blend(c.green, c.bg, 0.2) },
-    NeogitDiffDelete = { fg = c.red, bg = U.blend(c.red, c.bg, 0.1) },
-    NeogitDiffDeleteHighlight = { fg = c.red, bg = U.blend(c.red, c.bg, 0.2) },
+    NeogitDiffDelete = { fg = c.red, bg = c.diff_delete },
+    NeogitDiffDeleteHighlight = { fg = c.red, bg = U.blend(c.red, c.diff_delete, 0.08) },
+    NeogitDiffAddInline = { fg = c.fg, bg = U.blend(c.green, c.bg, 0.32), bold = true },
+    NeogitDiffDeleteInline = { fg = c.fg, bg = U.blend(c.red, c.bg, 0.32), bold = true },
+    NeogitDiffAddCursor = { fg = c.green, bg = selection },
+    NeogitDiffDeleteCursor = { fg = c.red, bg = selection },
+    NeogitDiffContextCursor = { bg = selection },
+    NeogitDiffAdditions = { fg = c.green },
 
     NeogitChangeAdded = { fg = c.green, bold = true },
     NeogitChangeModified = { fg = c.yellow, bold = true },
@@ -38,12 +54,8 @@ function M.get(c, o, flavor)
     NeogitChangeRenamed = { fg = c.sky, bold = true },
     NeogitChangeUpdated = { fg = c.orange, bold = true },
     NeogitChangeCopied = { fg = c.lavender, bold = true },
-    NeogitChangeBothModified = { fg = c.coral, bold = true },
+    NeogitChangeUnmerged = { fg = c.coral, bold = true },
     NeogitChangeNewFile = { fg = c.teal, bold = true },
-
-    NeogitNotificationInfo = { fg = c.sky },
-    NeogitNotificationWarning = { fg = c.yellow },
-    NeogitNotificationError = { fg = c.red },
 
     NeogitPopupSectionTitle = { fg = accent, bold = true },
     NeogitPopupBranchName = { fg = c.magenta },

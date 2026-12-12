@@ -53,6 +53,11 @@
 --- Use `enabled = false` to disable an integration. With
 --- `default_integrations = false`, explicitly enable the integrations and
 --- optional features you want.
+--- Snacks and Mini support per-module settings, for example
+--- `snacks = { picker = { style = "borderless" } }`.
+--- Each module accepts `enabled = false`. Boolean module settings remain supported.
+--- Telescope, FzfLua, Snacks picker, Mini pick and Mini files support `style = "bordered"`
+--- or `style = "borderless"` for their highlight groups.
 ---@tag nightfall-config
 ---@toc_entry Options
 
@@ -91,19 +96,49 @@ local M = {}
 ---@private
 
 ---@class NightfallMiniConfig: NightfallIntegrationConfig
----@field icons? boolean
----@field trailspace? boolean
----@field indentscope? boolean
+---@field animate? NightfallIntegrationConfig|boolean
+---@field clue? NightfallIntegrationConfig|boolean
+---@field completion? NightfallIntegrationConfig|boolean
+---@field cursorword? NightfallIntegrationConfig|boolean
+---@field deps? NightfallIntegrationConfig|boolean
+---@field diff? NightfallIntegrationConfig|boolean
+---@field files? NightfallPickerConfig|boolean
+---@field hipatterns? NightfallIntegrationConfig|boolean
+---@field icons? NightfallIntegrationConfig|boolean
+---@field indentscope? NightfallIntegrationConfig|boolean
+---@field jump? NightfallIntegrationConfig|boolean
+---@field jump2d? NightfallIntegrationConfig|boolean
+---@field map? NightfallIntegrationConfig|boolean
+---@field notify? NightfallIntegrationConfig|boolean
+---@field operators? NightfallIntegrationConfig|boolean
+---@field pick? NightfallPickerConfig|boolean
+---@field starter? NightfallIntegrationConfig|boolean
+---@field statusline? NightfallIntegrationConfig|boolean
+---@field surround? NightfallIntegrationConfig|boolean
+---@field tabline? NightfallIntegrationConfig|boolean
+---@field test? NightfallIntegrationConfig|boolean
+---@field trailspace? NightfallIntegrationConfig|boolean
 ---@private
 
 ---@class NightfallNativeLspConfig: NightfallIntegrationConfig
 ---@field semantic_tokens? boolean
 ---@private
 
----@class NightfallSnacksConfig: NightfallIntegrationConfig
----@field dashboard? boolean
----@field indent? boolean
----@field picker? boolean
+---@class NightfallSnacksConfig: NightfallPickerConfig
+---@field win? NightfallIntegrationConfig|boolean
+---@field dashboard? NightfallIntegrationConfig|boolean
+---@field debug? NightfallIntegrationConfig|boolean
+---@field dim? NightfallIntegrationConfig|boolean
+---@field gh? NightfallIntegrationConfig|boolean
+---@field image? NightfallIntegrationConfig|boolean
+---@field indent? NightfallIntegrationConfig|boolean
+---@field input? NightfallIntegrationConfig|boolean
+---@field notifier? NightfallIntegrationConfig|boolean
+---@field picker? NightfallPickerConfig|boolean
+---@field profiler? NightfallIntegrationConfig|boolean
+---@field scratch? NightfallIntegrationConfig|boolean
+---@field statuscolumn? NightfallIntegrationConfig|boolean
+---@field zen? NightfallIntegrationConfig|boolean
 ---@private
 
 ---@class NightfallTreesitterConfig: NightfallIntegrationConfig
@@ -213,9 +248,28 @@ M.defaults = {
     mason = { enabled = true },
     mini = {
       enabled = true,
-      icons = true, -- mini.icons
-      trailspace = true, -- mini.trailspace
-      indentscope = true, -- mini.indentscope
+      animate = { enabled = true },
+      clue = { enabled = true },
+      completion = { enabled = true },
+      cursorword = { enabled = true },
+      deps = { enabled = true },
+      diff = { enabled = true },
+      files = { enabled = true, style = "bordered" },
+      hipatterns = { enabled = true },
+      icons = { enabled = true },
+      indentscope = { enabled = true },
+      jump = { enabled = true },
+      jump2d = { enabled = true },
+      map = { enabled = true },
+      notify = { enabled = true },
+      operators = { enabled = true },
+      pick = { enabled = true, style = "bordered" },
+      starter = { enabled = true },
+      statusline = { enabled = true },
+      surround = { enabled = true },
+      tabline = { enabled = true },
+      test = { enabled = true },
+      trailspace = { enabled = true },
     },
     native_lsp = {
       enabled = true, -- Diagnostics and LSP references.
@@ -233,10 +287,21 @@ M.defaults = {
     rainbow_delimiters = { enabled = true },
     render_markdown = { enabled = true },
     snacks = {
-      enabled = true, -- snacks.nvim (windows and notifier)
-      dashboard = true,
-      indent = true,
-      picker = true,
+      enabled = true,
+      win = { enabled = true },
+      dashboard = { enabled = true },
+      debug = { enabled = true },
+      dim = { enabled = true },
+      gh = { enabled = true },
+      image = { enabled = true },
+      indent = { enabled = true },
+      input = { enabled = true },
+      notifier = { enabled = true },
+      picker = { enabled = true, style = "bordered" },
+      profiler = { enabled = true },
+      scratch = { enabled = true },
+      statuscolumn = { enabled = true },
+      zen = { enabled = true },
     },
     telescope = {
       enabled = true,
@@ -297,7 +362,40 @@ end
 --- <
 function M.setup(user)
   validate(user)
-  user = user or {}
+  user = vim.deepcopy(user or {})
+  for _, name in ipairs({ "mini", "snacks" }) do
+    local integration = (user.integrations or {})[name]
+    if integration then
+      local defaults = M.defaults.integrations[name]
+      local parent_enabled = integration.enabled
+      for module in pairs(defaults) do
+        if module ~= "enabled" then
+          local settings = integration[module]
+          vim.validate("integrations." .. name .. "." .. module, settings, { "boolean", "table" }, true)
+          if type(settings) == "boolean" then
+            settings = { enabled = settings }
+          elseif type(settings) == "table" and settings.enabled == nil then
+            settings.enabled = true
+          end
+          if settings then
+            integration[module] = settings
+            if settings.enabled and parent_enabled == nil then integration.enabled = true end
+          elseif user.default_integrations == false and parent_enabled == true then
+            -- Preserve the modules previously enabled by the parent switch alone.
+            local optional = name == "mini" and (module == "icons" or module == "trailspace" or module == "indentscope")
+              or name == "snacks"
+                and (module == "dashboard" or module == "indent" or module == "picker" or module == "debug" or module == "dim" or module == "gh" or module == "image")
+            if not optional then integration[module] = vim.deepcopy(defaults[module]) end
+          end
+        end
+      end
+      if name == "snacks" and integration.style then
+        if integration.picker == nil then integration.picker = { enabled = user.default_integrations ~= false } end
+        integration.picker.style = integration.picker.style or integration.style
+        integration.style = nil
+      end
+    end
+  end
 
   local base = vim.deepcopy(M.defaults)
   if user.default_integrations == false then base.integrations = {} end

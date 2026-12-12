@@ -1,6 +1,6 @@
---- Helpers for `#RRGGBB` colors.
----@tag nightfall-color
----@toc_entry Colors
+--- Color and flavor utilities for Nightfall.
+---@tag nightfall-utils
+---@toc_entry Utilities
 
 local M = {}
 
@@ -56,5 +56,13 @@ function M.lighten(hex, amount, fg) return M.blend(hex, fg or WHITE, amount) end
 ---@param transparent? boolean
 ---@return string
 function M.background(hex, transparent) return transparent and "NONE" or hex end
+
+--- Create a flavor selector for palette values or highlight definitions.
+---@generic T
+---@param flavor NightfallFlavor
+---@return fun(default: T, variants: table<NightfallFlavor, T>): T
+function M.vary_color(flavor)
+  return function(default, variants) return variants[flavor] or default end
+end
 
 return M

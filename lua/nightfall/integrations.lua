@@ -93,12 +93,10 @@ function M.detect()
       break
     end
   end
-  result.mini = {
-    enabled = has_mini,
-    icons = mini or names["mini.icons"] == true,
-    trailspace = mini or names["mini.trailspace"] == true,
-    indentscope = mini or names["mini.indentscope"] == true,
-  }
+  result.mini = { enabled = has_mini }
+  for module in pairs(require("nightfall.config").defaults.integrations.mini) do
+    if module ~= "enabled" then result.mini[module] = { enabled = mini or names["mini." .. module] == true } end
+  end
   result.dap = {
     enabled = names["nvim-dap"] == true or names["nvim-dap-ui"] == true,
     ui = names["nvim-dap-ui"] == true,

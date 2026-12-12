@@ -45,7 +45,7 @@ cyan = "#8be9fd"
 white = "#c0c5c1"
 
 [colors.bright]
-black = "#586269"
+black = "#5d686f"
 red = "#e76b74"
 green = "#9bc995"
 yellow = "#fcc737"

@@ -13,54 +13,54 @@ cursor = "#273548"
 
 [colors.vi_mode_cursor]
 text = "#F7F9FC"
-cursor = "#245EA8"
+cursor = "#235AA1"
 
 [colors.selection]
 text = "#273548"
-background = "#C4D2E4"
+background = "#D9E4F2"
 
 [colors.search]
-matches = { foreground = "#17202D", background = "#6B5B24" }
-focused_match = { foreground = "#17202D", background = "#245EA8" }
+matches = { foreground = "#17202D", background = "#695923" }
+focused_match = { foreground = "#17202D", background = "#235AA1" }
 
 [colors.hints]
-start = { foreground = "#17202D", background = "#087F9B" }
-end = { foreground = "#17202D", background = "#8A5A00" }
+start = { foreground = "#17202D", background = "#066277" }
+end = { foreground = "#17202D", background = "#7C5100" }
 
 [colors.footer_bar]
 foreground = "#17202D"
-background = "#245EA8"
+background = "#235AA1"
 
 [colors]
-line_indicator = { foreground = "#17202D", background = "#9A4E28" }
+line_indicator = { foreground = "#17202D", background = "#8C4724" }
 
 [colors.normal]
 black = "#17202D"
-red = "#B4233C"
-green = "#287A45"
-yellow = "#8A6500"
-blue = "#2B6CB0"
-magenta = "#5B4BB7"
-cyan = "#087F9B"
+red = "#AB2139"
+green = "#22663A"
+yellow = "#745500"
+blue = "#255C96"
+magenta = "#594AB3"
+cyan = "#066277"
 white = "#465568"
 
 [colors.bright]
-black = "#8A98A9"
-red = "#B9384B"
-green = "#5E7D20"
-yellow = "#8A5A00"
-blue = "#245EA8"
+black = "#748398"
+red = "#A13141"
+green = "#496119"
+yellow = "#7C5100"
+blue = "#235AA1"
 magenta = "#7D3C98"
-cyan = "#187A70"
+cyan = "#14655D"
 white = "#111B29"
 
 [colors.dim]
 black = "#4f5661"
-red = "#c5596c"
-green = "#5c9a73"
-yellow = "#a58a3f"
-blue = "#5e8fc3"
-magenta = "#8277c8"
-cyan = "#449eb3"
+red = "#be576a"
+green = "#578b6b"
+yellow = "#957e3f"
+blue = "#5a83b0"
+magenta = "#8176c5"
+cyan = "#428898"
 white = "#727e8d"
 

@@ -1,24 +1,26 @@
 --- Semantic token highlights. See `:h lsp-semantic-highlight`.
+local utils = require("nightfall.utils")
 local M = {}
 
 ---@param c NightfallPalette
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, flavor)
+  local vary_color = utils.vary_color(flavor)
   return {
     -- Leave plain variables to treesitter's more specific captures.
     ["@lsp.type.variable"] = {},
-    ["@lsp.type.decorator"] = { fg = c.magenta },
+    ["@lsp.type.decorator"] = { fg = vary_color(c.magenta, { nightfall = c.cyan }) },
     ["@lsp.type.enumMember"] = {
-      fg = flavor == "deeper-night" and c.cream or flavor == "maron" and c.coral or c.purple,
+      fg = vary_color(c.purple, { nightfall = c.orange, ["deeper-night"] = c.cream, maron = c.coral }),
     },
-    ["@lsp.type.modifier"] = { fg = flavor == "winter" and c.purple or c.cyan },
-    ["@lsp.type.typeParameter"] = { fg = (flavor == "deeper-night" or flavor == "maron") and c.cyan or c.sky },
+    ["@lsp.type.modifier"] = { fg = vary_color(c.cyan, { winter = c.purple }) },
+    ["@lsp.type.typeParameter"] = { fg = vary_color(c.sky, { ["deeper-night"] = c.cyan, maron = c.cyan }) },
     ["@lsp.typemod.function.defaultLibrary"] = {
-      fg = (flavor == "deeper-night" or flavor == "maron") and c.cream or c.cyan,
+      fg = vary_color(c.cyan, { nightfall = c.blue, ["deeper-night"] = c.cream, maron = c.cream }),
     },
     ["@lsp.typemod.variable.defaultLibrary"] = {
-      fg = flavor == "nightfall" and c.pink or flavor == "winter" and c.rose or c.peach,
+      fg = vary_color(c.peach, { nightfall = c.orange, winter = c.rose }),
     },
     ["@lsp.mod.deprecated"] = { sp = c.gray, strikethrough = true },
   }

@@ -1,14 +1,20 @@
 --- Notification severity decorations.
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
+local palette = require("nightfall.palette")
 local M = {}
 
 ---@param c NightfallPalette
 ---@param o NightfallIntegrationOptions
+---@param flavor NightfallFlavor
 ---@return table<string,table>
-function M.get(c, o)
-  local float_bg = U.background(c.bg_dim, o.transparent)
-  local result = {}
-  for level, fg in pairs({ Error = c.red, Warn = c.yellow, Info = c.sky, Debug = c.gray, Trace = c.lavender }) do
+function M.get(c, o, flavor)
+  local float_bg = U.background(c.bg_float, o.transparent)
+  local result = {
+    SnacksNotifierHistory = { fg = c.fg, bg = float_bg },
+    SnacksNotifierHistoryDateTime = { fg = c.subtle },
+    SnacksNotifierHistoryTitle = { fg = palette.accent(c, flavor), bold = true },
+  }
+  for level, fg in pairs({ Error = c.error, Warn = c.warning, Info = c.info, Debug = c.gray, Trace = c.lavender }) do
     result["SnacksNotifier" .. level] = { fg = c.fg, bg = float_bg }
     result["SnacksNotifierBorder" .. level] = { fg = fg, bg = float_bg }
     result["SnacksNotifierIcon" .. level] = { fg = fg }

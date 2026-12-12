@@ -1,7 +1,7 @@
 --- https://github.com/mfussenegger/nvim-dap and
 --- https://github.com/rcarriga/nvim-dap-ui
 
-local U = require("nightfall.color")
+local utils = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -13,6 +13,7 @@ local M = {}
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, o, flavor)
+  local vary_color = utils.vary_color(flavor)
   local accent = palette.accent(c, flavor)
 
   local result = {
@@ -21,7 +22,7 @@ function M.get(c, o, flavor)
     DapBreakpointRejected = { fg = c.subtle },
     DapLogPoint = { fg = c.sky },
     DapStopped = { fg = c.gold },
-    DapStoppedLine = { bg = U.blend(c.gold, c.bg, 0.18) },
+    DapStoppedLine = { bg = utils.blend(c.gold, c.bg, 0.18) },
   }
 
   if o.ui then
@@ -32,7 +33,7 @@ function M.get(c, o, flavor)
       DapUIEndofBuffer = { fg = c.bg_dim },
       DapUIWinSelect = { fg = accent, bold = true },
       DapUIScope = { fg = c.cyan },
-      DapUIType = { fg = (flavor == "nightfall" or flavor == "winter") and c.blue or c.cyan },
+      DapUIType = { fg = vary_color(c.cyan, { nightfall = c.blue, winter = c.blue }) },
       DapUIVariable = { fg = c.fg },
       DapUIValue = { fg = c.silver },
       DapUIModifiedValue = { fg = c.gold, bold = true },

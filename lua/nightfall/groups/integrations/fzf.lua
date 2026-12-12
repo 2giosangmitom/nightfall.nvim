@@ -1,6 +1,6 @@
 --- https://github.com/ibhagwan/fzf-lua
 
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -14,7 +14,8 @@ local M = {}
 function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
   local on_accent = palette.on_accent(c, flavor)
-  local sunken = U.background(c.bg_dim, o.transparent)
+  local selection = c.bg_selection
+  local sunken = U.background(c.bg_float, o.transparent)
 
   local styles = {
     bordered = {
@@ -43,12 +44,12 @@ function M.get(c, o, flavor)
   return vim.tbl_extend("error", {
     -- The picker window
     FzfLuaCursor = { fg = c.bg, bg = c.fg },
-    FzfLuaCursorLine = { bg = c.overlay },
-    FzfLuaCursorLineNr = { fg = accent, bg = c.overlay, bold = true },
+    FzfLuaCursorLine = { bg = selection },
+    FzfLuaCursorLineNr = { fg = accent, bg = selection, bold = true },
     FzfLuaSearch = { fg = on_accent, bg = c.gold, bold = true },
     FzfLuaScrollBorderEmpty = { fg = c.border },
     FzfLuaScrollBorderFull = { fg = accent },
-    FzfLuaScrollFloatEmpty = { bg = c.bg_alt },
+    FzfLuaScrollFloatEmpty = { bg = c.bg_highlight },
     FzfLuaScrollFloatFull = { bg = c.border },
 
     -- Entries
@@ -68,12 +69,13 @@ function M.get(c, o, flavor)
 
     -- The fzf process itself
     FzfLuaFzfNormal = { fg = c.fg },
+    FzfLuaFzfQuery = { fg = c.fg },
     FzfLuaFzfMatch = { fg = accent, bold = true },
     FzfLuaFzfPointer = { fg = accent },
     FzfLuaFzfMarker = { fg = c.gold },
     FzfLuaFzfPrompt = { fg = accent },
     FzfLuaFzfInfo = { fg = c.gray },
-    FzfLuaFzfCursorLine = { bg = c.overlay },
+    FzfLuaFzfCursorLine = { bg = selection },
     FzfLuaFzfHeader = { fg = c.sky },
     FzfLuaFzfGutter = { bg = sunken },
     FzfLuaFzfSeparator = { fg = c.border },

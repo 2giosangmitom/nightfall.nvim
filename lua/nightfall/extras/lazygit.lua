@@ -1,4 +1,4 @@
-local color = require("nightfall.color")
+local color = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 --- A `name:` key and its values, indented to sit under `gui.theme`.
@@ -23,7 +23,6 @@ return function(c, flavor)
   local accent = palette.accent(c, flavor)
 
   local light = flavor == "winter"
-  local inactive_border = c.gray
   local selected_line = light and color.blend(accent, c.bg, 0.3) or c.overlay
   local inactive_selected_line = light and c.overlay or c.border
 
@@ -31,7 +30,7 @@ return function(c, flavor)
 
   local theme = {
     { "activeBorderColor", { accent, "bold" } },
-    { "inactiveBorderColor", { inactive_border } },
+    { "inactiveBorderColor", { c.border } },
     { "searchingActiveBorderColor", { c.teal } },
     { "optionsTextColor", { c.cyan } },
     { "selectedLineBgColor", { selected_line } },

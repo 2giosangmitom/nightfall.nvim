@@ -18,6 +18,7 @@ function M.get(c, o, flavor)
     WhichKeyGroup = { fg = c.cyan },
     WhichKeySeparator = { fg = c.subtle },
     WhichKeyValue = { fg = c.gray },
+    WhichKeyIcon = { fg = palette.accent(c, flavor) },
     WhichKeyIconAzure = { fg = c.sky },
     WhichKeyIconBlue = { fg = c.blue },
     WhichKeyIconCyan = { fg = c.cyan },

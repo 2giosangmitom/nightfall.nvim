@@ -1,8 +1,7 @@
---- Treesitter capture groups. See `:h treesitter-highlight-groups`.
----
---- Link equivalent syntax groups so highlight overrides carry over.
+--- Tree-sitter captures documented by nvim-treesitter. See its CONTRIBUTING.md.
+--- Generic parent groups are also defined as fallbacks for future subcaptures.
 
-local U = require("nightfall.color")
+local utils = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -12,28 +11,43 @@ local M = {}
 ---@param flavor NightfallFlavor
 ---@return table<string,table>
 function M.get(c, styles, flavor)
-  local winter = flavor == "winter"
-  local deeper = flavor == "deeper-night"
-  local maron = flavor == "maron"
+  local vary_color = utils.vary_color(flavor)
   local on_accent = palette.on_accent(c, flavor)
-  local punctuation = (deeper or maron) and c.lavender or c.gray
-  local link = winter and c.blue or c.cyan
-  local raw = winter and c.green or c.cream
-  local special_string = winter and c.teal or c.cream
-
-  --- Colors for the six markup heading levels.
-  local headings = { winter and c.teal or c.green, c.pink, c.gold, c.lime, c.blue, c.cream }
+  local string_special = vary_color(c.cream, { ["deeper-night"] = c.yellow, maron = c.peach, winter = c.sky })
+  local markup_link = vary_color(c.blue, { ["deeper-night"] = c.cyan, maron = c.teal })
+  local markup_raw =
+    vary_color(c.cream, { nightfall = c.orange, ["deeper-night"] = c.yellow, maron = c.sand, winter = c.fg })
+  local headings = {
+    vary_color(c.purple, { nightfall = c.teal, ["deeper-night"] = c.green, maron = c.coral, winter = c.blue }),
+    vary_color(c.pink, { ["deeper-night"] = c.rose, maron = c.sand, winter = c.purple }),
+    vary_color(c.gold, { maron = c.yellow, winter = c.orange }),
+    vary_color(c.teal, { ["deeper-night"] = c.lime }),
+    vary_color(c.blue, { ["deeper-night"] = c.sky, maron = c.sky, winter = c.green }),
+    vary_color(c.coral, { ["deeper-night"] = c.cream, maron = c.lavender, winter = c.rose }),
+  }
 
   return {
     -- Variables
     ["@variable"] = { link = "Identifier" },
     ["@variable.builtin"] = {
-      fg = flavor == "nightfall" and c.pink or winter and c.rose or c.peach,
+      fg = vary_color(c.pink, { nightfall = c.orange, ["deeper-night"] = c.rose, maron = c.coral, winter = c.rose }),
       style = styles.variables,
     },
-    ["@variable.parameter"] = { fg = winter and c.silver or c.latte, style = styles.parameters },
-    ["@variable.parameter.builtin"] = { fg = c.pink, style = styles.parameters },
-    ["@variable.member"] = { fg = maron and c.sand or winter and c.sky or c.lavender, style = styles.properties },
+    ["@variable.parameter"] = {
+      fg = vary_color(
+        c.peach,
+        { nightfall = c.lavender, ["deeper-night"] = c.silver, maron = c.sand, winter = c.peach }
+      ),
+      style = styles.parameters,
+    },
+    ["@variable.parameter.builtin"] = {
+      fg = vary_color(c.coral, { maron = c.gold, winter = c.red }),
+      style = styles.parameters,
+    },
+    ["@variable.member"] = {
+      fg = vary_color(c.lavender, { ["deeper-night"] = c.sky, maron = c.sand, winter = c.blue }),
+      style = styles.properties,
+    },
 
     -- Constants
     ["@constant"] = { link = "Constant" },
@@ -41,76 +55,118 @@ function M.get(c, styles, flavor)
     ["@number"] = { link = "Number" },
     ["@number.float"] = { link = "Float" },
     ["@constant.builtin"] = {
-      fg = flavor == "nightfall" and c.lavender or winter and c.blue or c.pink,
+      fg = vary_color(
+        c.lavender,
+        { nightfall = c.orange, ["deeper-night"] = c.pink, maron = c.orange, winter = c.purple }
+      ),
       style = styles.constants,
     },
     ["@constant.macro"] = { link = "Macro" },
 
     -- Modules and namespaces
-    ["@module"] = { fg = winter and c.teal or c.cream },
-    ["@module.builtin"] = { fg = c.cyan },
+    ["@module"] = {
+      fg = vary_color(c.silver, { nightfall = c.white, ["deeper-night"] = c.cream, maron = c.sand, winter = c.teal }),
+    },
+    ["@module.builtin"] = { fg = vary_color(c.cyan, { ["deeper-night"] = c.teal, maron = c.orange }) },
     ["@label"] = { link = "Label" },
 
     -- Strings and characters
     ["@string"] = { link = "String" },
-    ["@string.documentation"] = { fg = winter and c.teal or c.orange, style = styles.comments },
-    ["@string.regexp"] = { fg = winter and c.cyan or c.blue },
-    ["@string.escape"] = { fg = winter and c.cyan or c.blue },
-    ["@string.special"] = { fg = special_string },
-    ["@string.special.path"] = { fg = special_string, underline = true },
-    ["@string.special.symbol"] = { fg = deeper and c.cream or maron and c.coral or c.purple },
-    ["@string.special.url"] = { fg = link, underline = true },
+    ["@string.documentation"] = {
+      fg = vary_color(c.gold, { ["deeper-night"] = c.orange, maron = c.peach, winter = c.teal }),
+      style = styles.comments,
+    },
+    ["@string.regexp"] = {
+      fg = vary_color(
+        c.blue,
+        { nightfall = c.cyan, ["deeper-night"] = c.lavender, maron = c.coral, winter = c.purple }
+      ),
+    },
+    ["@string.escape"] = { fg = vary_color(c.cyan, { ["deeper-night"] = c.sky, maron = c.orange }) },
+    ["@string.special"] = { fg = string_special },
+    ["@string.special.path"] = { fg = string_special, underline = true },
+    ["@string.special.symbol"] = {
+      fg = vary_color(c.purple, { ["deeper-night"] = c.lavender, maron = c.coral, winter = c.magenta }),
+    },
+    ["@string.special.url"] = { fg = markup_link, underline = true },
     ["@character"] = { link = "Character" },
     ["@character.special"] = { link = "SpecialChar" },
 
-    -- Types
+    -- Types, attributes, and properties
     ["@type"] = { link = "Type" },
-    ["@type.builtin"] = { fg = (deeper or maron) and c.cyan or c.sky, style = styles.types },
+    ["@type.builtin"] = {
+      fg = vary_color(c.sky, { nightfall = c.cyan, ["deeper-night"] = c.cyan, maron = c.teal, winter = c.blue }),
+      style = styles.types,
+    },
     ["@type.definition"] = { link = "Typedef" },
-
-    -- Attributes and annotations
-    ["@attribute"] = { fg = c.magenta },
-    ["@attribute.builtin"] = { fg = c.blue },
-
-    -- Properties
-    ["@property"] = { fg = maron and c.peach or winter and c.blue or c.lavender, style = styles.properties },
+    ["@attribute"] = {
+      fg = vary_color(
+        c.magenta,
+        { nightfall = c.cyan, ["deeper-night"] = c.lavender, maron = c.orange, winter = c.purple }
+      ),
+    },
+    ["@attribute.builtin"] = {
+      fg = vary_color(c.purple, { ["deeper-night"] = c.rose, maron = c.peach, winter = c.cyan }),
+    },
+    ["@property"] = {
+      fg = vary_color(c.sky, { nightfall = c.lavender, ["deeper-night"] = c.pink, maron = c.peach, winter = c.cyan }),
+      style = styles.properties,
+    },
+    ["@property.json"] = { link = "Label" },
+    ["@property.jsonc"] = { link = "Label" },
 
     -- Functions
     ["@function"] = { link = "Function" },
-    ["@function.builtin"] = { fg = (deeper or maron) and c.cream or c.cyan, style = styles.functions },
+    ["@function.builtin"] = {
+      fg = vary_color(c.cyan, { nightfall = c.blue, ["deeper-night"] = c.cream, maron = c.lime, winter = c.green }),
+      style = styles.functions,
+    },
     ["@function.call"] = { link = "Function" },
     ["@function.macro"] = { link = "Macro" },
     ["@function.method"] = { link = "Function" },
     ["@function.method.call"] = { link = "Function" },
-    ["@constructor"] = { fg = winter and c.blue or c.cyan },
+    ["@constructor"] = { fg = vary_color(c.blue, { nightfall = c.cyan, ["deeper-night"] = c.sky, maron = c.coral }) },
 
-    -- Operators
+    -- Operators and keywords
     ["@operator"] = { link = "Operator" },
-
-    -- Keywords
     ["@keyword"] = { link = "Keyword" },
-    ["@keyword.coroutine"] = { fg = winter and c.gold or c.cream, style = styles.coroutines },
+    ["@keyword.coroutine"] = {
+      fg = vary_color(c.cream, { ["deeper-night"] = c.pink, maron = c.teal, winter = c.purple }),
+      style = styles.coroutines,
+    },
     ["@keyword.function"] = { link = "Keyword" },
-    ["@keyword.operator"] = { fg = (deeper or maron) and c.yellow or c.silver, style = styles.keywords },
+    ["@keyword.operator"] = {
+      fg = vary_color(
+        c.silver,
+        { nightfall = c.pink, ["deeper-night"] = c.yellow, maron = c.orange, winter = c.magenta }
+      ),
+      style = styles.keywords,
+    },
     ["@keyword.import"] = { link = "Include" },
-    ["@keyword.type"] = { fg = winter and c.purple or c.cyan },
-    ["@keyword.modifier"] = { fg = winter and c.purple or c.cyan },
+    ["@keyword.type"] = {
+      fg = vary_color(c.cyan, { ["deeper-night"] = c.lavender, winter = c.sky }),
+      style = styles.keywords,
+    },
+    ["@keyword.modifier"] = {
+      fg = vary_color(c.sky, { ["deeper-night"] = c.purple, maron = c.pink, winter = c.rose }),
+      style = styles.keywords,
+    },
     ["@keyword.repeat"] = { link = "Repeat" },
     ["@keyword.return"] = {
-      fg = flavor == "nightfall" and c.coral or winter and c.red or c.blue,
+      fg = vary_color(c.coral, { nightfall = c.pink, maron = c.orange, winter = c.red }),
       style = styles.keywords,
     },
     ["@keyword.debug"] = { link = "Debug" },
     ["@keyword.exception"] = { link = "Exception" },
     ["@keyword.conditional"] = { link = "Conditional" },
-    ["@keyword.conditional.ternary"] = { link = "Operator" },
+    ["@keyword.conditional.ternary"] = { link = vary_color("Operator", { nightfall = "Conditional" }) },
     ["@keyword.directive"] = { link = "PreProc" },
     ["@keyword.directive.define"] = { link = "Define" },
 
     -- Punctuation
-    ["@punctuation"] = { fg = punctuation },
-    ["@punctuation.delimiter"] = { fg = punctuation },
-    ["@punctuation.bracket"] = { fg = punctuation },
+    ["@punctuation"] = { link = "Delimiter" },
+    ["@punctuation.delimiter"] = { link = "Delimiter" },
+    ["@punctuation.bracket"] = { link = "Delimiter" },
     ["@punctuation.special"] = { link = "SpecialChar" },
 
     -- Comments
@@ -118,12 +174,15 @@ function M.get(c, styles, flavor)
     ["@comment.documentation"] = { link = "SpecialComment" },
     ["@comment.error"] = { fg = on_accent, bg = c.red, bold = true },
     ["@comment.warning"] = { fg = on_accent, bg = c.yellow, bold = true },
-    ["@comment.todo"] = { fg = on_accent, bg = c.cyan, bold = true },
+    ["@comment.todo"] = { link = "Todo" },
     ["@comment.note"] = { fg = on_accent, bg = c.cyan, bold = true },
 
     -- Markup
     ["@markup"] = { fg = c.fg },
-    ["@markup.strong"] = { fg = c.latte, bold = true },
+    ["@markup.strong"] = {
+      fg = vary_color(c.latte, { ["deeper-night"] = c.cream, maron = c.sand, winter = c.fg }),
+      bold = true,
+    },
     ["@markup.italic"] = { italic = true },
     ["@markup.strikethrough"] = { fg = c.gray, strikethrough = true },
     ["@markup.underline"] = { underline = true },
@@ -134,14 +193,21 @@ function M.get(c, styles, flavor)
     ["@markup.heading.4"] = { fg = headings[4], bold = true },
     ["@markup.heading.5"] = { fg = headings[5], bold = true },
     ["@markup.heading.6"] = { fg = headings[6], bold = true },
-    ["@markup.quote"] = { fg = U.darken(c.blue, 0.8, c.border), italic = true },
-    ["@markup.math"] = { fg = c.purple },
-    ["@markup.link"] = { fg = link },
-    ["@markup.link.label"] = { fg = c.coral },
-    ["@markup.link.url"] = { fg = link, underline = true },
-    ["@markup.raw"] = { fg = raw },
-    ["@markup.raw.block"] = { fg = raw },
-    ["@markup.list"] = { fg = deeper and c.sky or maron and c.lavender or c.cyan },
+    ["@markup.quote"] = {
+      fg = utils.darken(vary_color(c.blue, { ["deeper-night"] = c.teal, maron = c.sand }), 0.85, c.gray),
+      italic = true,
+    },
+    ["@markup.math"] = {
+      fg = vary_color(c.purple, { ["deeper-night"] = c.lavender, maron = c.orange, winter = c.magenta }),
+    },
+    ["@markup.link"] = { fg = markup_link },
+    ["@markup.link.label"] = {
+      fg = vary_color(c.coral, { ["deeper-night"] = c.rose, maron = c.peach, winter = c.rose }),
+    },
+    ["@markup.link.url"] = { fg = markup_link, underline = true },
+    ["@markup.raw"] = { fg = markup_raw },
+    ["@markup.raw.block"] = { fg = markup_raw },
+    ["@markup.list"] = { fg = vary_color(c.pink, { ["deeper-night"] = c.sky, maron = c.coral, winter = c.purple }) },
     ["@markup.list.checked"] = { fg = c.green },
     ["@markup.list.unchecked"] = { fg = c.subtle },
 
@@ -151,10 +217,15 @@ function M.get(c, styles, flavor)
     ["@diff.delta"] = { link = "Changed" },
 
     -- Markup languages such as HTML and Vue
-    ["@tag"] = { fg = winter and c.rose or c.magenta },
-    ["@tag.builtin"] = { fg = c.purple },
-    ["@tag.attribute"] = { fg = winter and c.blue or c.cyan, italic = true },
-    ["@tag.delimiter"] = { fg = winter and c.blue or c.cyan },
+    ["@tag"] = { link = "Tag" },
+    ["@tag.builtin"] = { fg = vary_color(c.purple, { ["deeper-night"] = c.cream, maron = c.orange, winter = c.blue }) },
+    ["@tag.attribute"] = {
+      fg = vary_color(c.cyan, { nightfall = c.lavender, ["deeper-night"] = c.sky, maron = c.sand, winter = c.teal }),
+      italic = true,
+    },
+    ["@tag.delimiter"] = {
+      fg = vary_color(c.blue, { nightfall = c.gray, ["deeper-night"] = c.teal, maron = c.cream, winter = c.silver }),
+    },
   }
 end
 

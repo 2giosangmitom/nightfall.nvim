@@ -1,5 +1,6 @@
 --- Yazi 26.x theme. Unknown tables cause errors, and unknown keys are ignored.
 
+local utils = require("nightfall.utils")
 local toml = require("nightfall.extras.toml")
 local palette = require("nightfall.palette")
 
@@ -23,9 +24,10 @@ end
 ---@param flavor NightfallFlavor
 ---@return string[]
 return function(c, flavor)
+  local vary_color = utils.vary_color(flavor)
   local accent = palette.accent(c, flavor)
   local on_accent = palette.on_accent(c, flavor)
-  local border = flavor == "winter" and c.subtle or c.border
+  local border = vary_color(c.border, { winter = c.subtle })
 
   local lines = toml.sections({
     {

@@ -5,8 +5,8 @@
 ---@tag nightfall-lualine
 ---@toc_entry Lualine
 
+local utils = require("nightfall.utils")
 local config = require("nightfall.config")
-local color = require("nightfall.color")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -15,16 +15,17 @@ local M = {}
 ---@param flavor NightfallFlavor
 ---@return table A table of lualine mode sections.
 function M.get(flavor)
+  local vary_color = utils.vary_color(flavor)
   local o = config.get()
   local c = palette.resolve(flavor, o)
   local fg = palette.on_accent(c, flavor)
-  local bg = color.background(c.bg_dim, o.transparent)
+  local bg = utils.background(c.bg_statusline, o.transparent)
   local inactive_fg = o.dim_inactive and c.subtle or c.gray
   local modes = {
     normal = palette.accent(c, flavor),
-    insert = (flavor == "deeper-night" or flavor == "winter") and c.teal or c.green,
-    visual = flavor == "nightfall" and c.pink or flavor == "winter" and c.lavender or c.magenta,
-    command = flavor == "winter" and c.purple or c.gold,
+    insert = vary_color(c.green, { ["deeper-night"] = c.teal, winter = c.teal }),
+    visual = vary_color(c.magenta, { nightfall = c.pink, winter = c.lavender }),
+    command = vary_color(c.gold, { winter = c.purple }),
     terminal = c.cyan,
     replace = c.coral,
   }

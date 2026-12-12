@@ -26,7 +26,7 @@ Table of contents
   Introduction .............................................. |nightfall.nvim|
   Options ................................................. |nightfall-config|
   Palettes ............................................... |nightfall-palette|
-  Colors ................................................... |nightfall-color|
+  Utilities ................................................ |nightfall-utils|
   Themes ................................................... |nightfall-theme|
   Lualine ................................................ |nightfall-lualine|
   Fidget .................................................. |nightfall-fidget|
@@ -111,6 +111,11 @@ Set `auto_integrations = false` to use the full list of default integrations.
 Use `enabled = false` to disable an integration. With
 `default_integrations = false`, explicitly enable the integrations and
 optional features you want.
+Snacks and Mini support per-module settings, for example
+`snacks = { picker = { style = "borderless" } }`.
+Each module accepts `enabled = false`. Boolean module settings remain supported.
+Telescope, FzfLua, Snacks picker, Mini pick and Mini files support `style = "bordered"`
+or `style = "borderless"` for their highlight groups.
 
 ------------------------------------------------------------------------------
                                                                *NightfallStyles*
@@ -201,9 +206,28 @@ Default options.
       mason = { enabled = true },
       mini = {
         enabled = true,
-        icons = true, -- mini.icons
-        trailspace = true, -- mini.trailspace
-        indentscope = true, -- mini.indentscope
+        animate = { enabled = true },
+        clue = { enabled = true },
+        completion = { enabled = true },
+        cursorword = { enabled = true },
+        deps = { enabled = true },
+        diff = { enabled = true },
+        files = { enabled = true, style = "bordered" },
+        hipatterns = { enabled = true },
+        icons = { enabled = true },
+        indentscope = { enabled = true },
+        jump = { enabled = true },
+        jump2d = { enabled = true },
+        map = { enabled = true },
+        notify = { enabled = true },
+        operators = { enabled = true },
+        pick = { enabled = true, style = "bordered" },
+        starter = { enabled = true },
+        statusline = { enabled = true },
+        surround = { enabled = true },
+        tabline = { enabled = true },
+        test = { enabled = true },
+        trailspace = { enabled = true },
       },
       native_lsp = {
         enabled = true, -- Diagnostics and LSP references.
@@ -221,10 +245,21 @@ Default options.
       rainbow_delimiters = { enabled = true },
       render_markdown = { enabled = true },
       snacks = {
-        enabled = true, -- snacks.nvim (windows and notifier)
-        dashboard = true,
-        indent = true,
-        picker = true,
+        enabled = true,
+        win = { enabled = true },
+        dashboard = { enabled = true },
+        debug = { enabled = true },
+        dim = { enabled = true },
+        gh = { enabled = true },
+        image = { enabled = true },
+        indent = { enabled = true },
+        input = { enabled = true },
+        notifier = { enabled = true },
+        picker = { enabled = true, style = "bordered" },
+        profiler = { enabled = true },
+        scratch = { enabled = true },
+        statuscolumn = { enabled = true },
+        zen = { enabled = true },
       },
       telescope = {
         enabled = true,
@@ -272,16 +307,16 @@ Return ~
 Palette keys for `color_overrides`.
 
 ------------------------------------------------------------------------------
-                                                              *NightfallPalette*
+                                                          *NightfallBasePalette*
 Class ~
-{NightfallPalette}
+{NightfallBasePalette}
 Backgrounds
 Fields ~
 {bg_dim} `(string)` Recessed background, for sidebars and floats.
 {bg} `(string)` The editor background.
 {bg_alt} `(string)` One step above `bg`, for the cursor line and folds.
 {surface} `(string)` Raised panels, such as the popup menu and the tabline.
-{overlay} `(string)` Selections and the current popup menu item.
+{overlay} `(string)` Selections and emphasized surfaces.
 {border} `(string)` Window separators, indent guides and float borders.
 Foregrounds
 {black} `(string)` Near black, for text drawn on top of a hue.
@@ -311,6 +346,32 @@ Hues
 {orange} `(string)`
 {peach} `(string)`
 {sand} `(string)`
+
+------------------------------------------------------------------------------
+                                                              *NightfallPalette*
+Class ~
+{NightfallPalette:} NightfallBasePalette
+Fields ~
+{bg_float} `(string)` Background for floating windows and documentation.
+{bg_popup} `(string)` Background for completion menus.
+{bg_prompt} `(string)` Raised background for picker prompts.
+{bg_sidebar} `(string)` Background for sidebars.
+{bg_statusline} `(string)` Background for status and tab lines.
+{bg_highlight} `(string)` Background for the cursor line and highlighted rows.
+{bg_selection} `(string)` Background for selected picker and sidebar rows.
+{bg_visual} `(string)` Background for visual selections.
+{bg_search} `(string)` Background for search matches.
+{border_highlight} `(string)` More visible border for focused floating windows.
+{border_muted} `(string)` Subtle border color for indent guides.
+Semantic colors
+{error} `(string)` Error foreground.
+{warning} `(string)` Warning foreground.
+{info} `(string)` Information foreground.
+{hint} `(string)` Hint foreground.
+{diff_add} `(string)` Added-line background.
+{diff_change} `(string)` Changed-line background.
+{diff_delete} `(string)` Deleted-line background.
+{diff_text} `(string)` Changed-text background.
 
 ------------------------------------------------------------------------------
                                                      *nightfall.palette.flavors*
@@ -344,7 +405,7 @@ Return ~
                  `nightfall.palette.accent`({colors}, {flavor})
 Get the flavor's accent color.
 Parameters ~
-{colors} `(NightfallPalette)`
+{colors} `(NightfallBasePalette)`
 {flavor} `(NightfallFlavor)`
 Return ~
 `(string)`
@@ -354,6 +415,16 @@ Return ~
                `nightfall.palette.on_accent`({colors}, {flavor})
 Get the foreground color for accent backgrounds.
 Parameters ~
+{colors} `(NightfallBasePalette)`
+{flavor} `(NightfallFlavor)`
+Return ~
+`(string)`
+
+------------------------------------------------------------------------------
+                                           *nightfall.palette.panel_selection()*
+            `nightfall.palette.panel_selection`({colors}, {flavor})
+Get the current row background for pickers and sidebars.
+Parameters ~
 {colors} `(NightfallPalette)`
 {flavor} `(NightfallFlavor)`
 Return ~
@@ -362,12 +433,12 @@ Return ~
 
 ==============================================================================
 ------------------------------------------------------------------------------
-                                                               *nightfall-color*
-Helpers for `#RRGGBB` colors.
+                                                               *nightfall-utils*
+Color and flavor utilities for Nightfall.
 
 ------------------------------------------------------------------------------
-                                                       *nightfall.color.blend()*
-          `nightfall.color.blend`({foreground}, {background}, {alpha})
+                                                       *nightfall.utils.blend()*
+          `nightfall.utils.blend`({foreground}, {background}, {alpha})
 Blend two colors. `alpha = 1` keeps the foreground, `alpha = 0` keeps
 the background.
 Parameters ~
@@ -378,8 +449,8 @@ Return ~
 `(string)` The mixed color as `#RRGGBB`.
 
 ------------------------------------------------------------------------------
-                                                      *nightfall.color.darken()*
-                `nightfall.color.darken`({hex}, {amount}, {bg})
+                                                      *nightfall.utils.darken()*
+                `nightfall.utils.darken`({hex}, {amount}, {bg})
 Blend a color towards black, or towards `bg` when one is given.
 Parameters ~
 {hex} `(string)` A `#RRGGBB` color string.
@@ -389,8 +460,8 @@ Return ~
 `(string)` The darkened color as `#RRGGBB`.
 
 ------------------------------------------------------------------------------
-                                                     *nightfall.color.lighten()*
-                `nightfall.color.lighten`({hex}, {amount}, {fg})
+                                                     *nightfall.utils.lighten()*
+                `nightfall.utils.lighten`({hex}, {amount}, {fg})
 Blend a color towards white, or towards `fg` when one is given.
 Parameters ~
 {hex} `(string)` A `#RRGGBB` color string.
@@ -400,14 +471,24 @@ Return ~
 `(string)` The lightened color as `#RRGGBB`.
 
 ------------------------------------------------------------------------------
-                                                  *nightfall.color.background()*
-               `nightfall.color.background`({hex}, {transparent})
+                                                  *nightfall.utils.background()*
+               `nightfall.utils.background`({hex}, {transparent})
 Omit a background when transparency is enabled.
 Parameters ~
 {hex} `(string)`
 {transparent} `(optional)` `(boolean)`
 Return ~
 `(string)`
+
+------------------------------------------------------------------------------
+                                                  *nightfall.utils.vary_color()*
+                     `nightfall.utils.vary_color`({flavor})
+Create a flavor selector for palette values or highlight definitions.
+T
+Parameters ~
+{flavor} `(NightfallFlavor)`
+Return ~
+`(fun(default: T, variants: table<NightfallFlavor, T>): T)`
 
 
 ==============================================================================

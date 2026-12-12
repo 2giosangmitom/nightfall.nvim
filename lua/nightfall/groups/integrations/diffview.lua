@@ -1,6 +1,6 @@
 --- https://github.com/sindrets/diffview.nvim
 
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
 local palette = require("nightfall.palette")
 
 local M = {}
@@ -13,14 +13,13 @@ function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
 
   return {
-    DiffviewNormal = { fg = c.fg, bg = U.background(c.bg_dim, o.transparent) },
-    DiffviewCursorLine = { bg = c.overlay },
-    DiffviewWinSeparator = { fg = c.border, bg = U.background(c.bg_dim, o.transparent) },
+    DiffviewNormal = { fg = c.fg, bg = U.background(c.bg_sidebar, o.transparent) },
+    DiffviewCursorLine = { bg = c.bg_selection },
+    DiffviewWinSeparator = { fg = c.border, bg = U.background(c.bg_sidebar, o.transparent) },
     DiffviewNonText = { fg = c.subtle },
     DiffviewDim1 = { fg = c.subtle },
     DiffviewReference = { fg = c.magenta, bold = true },
     DiffviewHash = { fg = c.gray },
-    DiffviewPrimary = { fg = accent },
     DiffviewSecondary = { fg = c.teal },
 
     DiffviewFolderName = { fg = accent },

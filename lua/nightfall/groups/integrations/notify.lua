@@ -1,15 +1,15 @@
 --- https://github.com/rcarriga/nvim-notify
 
-local U = require("nightfall.color")
+local U = require("nightfall.utils")
 
 local M = {}
 
 --- Palette color per notification level.
 ---@private
 local LEVELS = {
-  ERROR = "red",
-  WARN = "yellow",
-  INFO = "sky",
+  ERROR = "error",
+  WARN = "warning",
+  INFO = "info",
   DEBUG = "gray",
   TRACE = "lavender",
 }
@@ -27,7 +27,7 @@ function M.get(c, o, flavor)
     result["Notify" .. level .. "Border"] = { fg = U.blend(fg, c.bg, 0.6) }
     result["Notify" .. level .. "Icon"] = { fg = fg }
     result["Notify" .. level .. "Title"] = { fg = fg, bold = true }
-    result["Notify" .. level .. "Body"] = { fg = c.fg, bg = U.background(c.bg_dim, o.transparent) }
+    result["Notify" .. level .. "Body"] = { fg = c.fg, bg = U.background(c.bg_float, o.transparent) }
   end
 
   return result

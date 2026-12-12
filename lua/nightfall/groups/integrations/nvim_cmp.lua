@@ -2,8 +2,8 @@
 
 local kinds = require("nightfall.groups.kinds")
 
-local U = require("nightfall.color")
 local palette = require("nightfall.palette")
+local utils = require("nightfall.utils")
 
 local M = {}
 
@@ -13,23 +13,31 @@ local M = {}
 ---@return table<string,table>
 function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
-  local on_accent = palette.on_accent(c, flavor)
-  local menu_bg = U.background(c.bg_dim, o.transparent)
+  local menu_bg = utils.background(c.bg_popup, o.transparent)
+  local match = utils.vary_color(flavor)(c.blue, { ["deeper-night"] = c.sky, maron = c.gold })
+  local detail = utils.blend(c.fg, c.gray, 0.25)
 
-  return vim.tbl_extend("error", {
-    CmpPmenu = { fg = c.silver, bg = menu_bg },
-    CmpBorder = { fg = c.border, bg = menu_bg },
-    CmpDoc = { fg = c.fg, bg = c.bg_dim },
-    CmpDocBorder = { fg = c.border, bg = c.bg_dim },
-    CmpSel = { fg = on_accent, bg = accent, bold = true },
-    CmpItemAbbr = { fg = c.silver },
-    CmpItemAbbrDeprecated = { fg = c.gray, strikethrough = true },
-    CmpItemAbbrMatch = { fg = c.sky, bold = true },
-    CmpItemAbbrMatchFuzzy = { fg = c.sky },
-    CmpItemMenu = { fg = c.subtle, italic = true },
-    CmpItemKindDefault = { fg = accent },
-    CmpGhostText = { fg = c.subtle, italic = true },
+  local result = vim.tbl_extend("error", {
+    CmpPmenu = { link = "Pmenu" },
+    CmpBorder = { link = "PmenuBorder" },
+    CmpDoc = { fg = c.fg, bg = menu_bg },
+    CmpDocBorder = { fg = c.border, bg = menu_bg },
+    CmpSel = { link = "PmenuSel" },
+    CmpItemAbbr = { fg = c.latte },
+    CmpItemAbbrDeprecated = { fg = c.red, strikethrough = true },
+    CmpItemAbbrMatch = { fg = match, bold = true },
+    CmpItemAbbrMatchFuzzy = { fg = match },
+    CmpItemMenu = { fg = detail, italic = true },
+    CmpItemKind = { fg = accent },
+    CmpItemKindIcon = { link = "CmpItemKind" },
+    CmpGhostText = { fg = c.gray, italic = true },
   }, kinds.groups(c, flavor, "CmpItemKind"))
+
+  for name in pairs(kinds.colors(c, flavor)) do
+    local group = "CmpItemKind" .. name
+    result[group .. "Icon"] = { link = group }
+  end
+  return result
 end
 
 return M
