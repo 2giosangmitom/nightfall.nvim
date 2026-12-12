@@ -6,8 +6,7 @@ local toml = require("nightfall.extras.toml")
 ---@return string[]
 return function(c, flavor)
   local accent = palette.accent(c, flavor)
-  local series = { c.purple, c.gold, c.cyan, c.green, c.sky, c.rose, c.orange, c.teal }
-  local border = flavor == "winter" and c.subtle or c.border
+  local series = { accent, c.gold, c.cyan, c.green, c.sky, c.rose, c.coral, c.teal }
 
   return toml.sections({
     {
@@ -47,16 +46,16 @@ return function(c, flavor)
       },
     },
     { "styles.tables", { { "headers", { colour = accent, bold = true } } } },
-    { "styles.graphs", { { "graph_colour", c.gray }, { "legend_text", c.silver } } },
+    { "styles.graphs", { { "graph_colour", c.silver }, { "legend_text", c.fg } } },
     {
       "styles.widgets",
       {
-        { "border_colour", border },
+        { "border_colour", c.silver },
         { "selected_border_colour", accent },
         { "widget_title", c.silver },
         { "text", c.fg },
         { "selected_text", { colour = palette.on_accent(c, flavor), bg_colour = accent } },
-        { "disabled_text", c.gray },
+        { "disabled_text", c.silver },
         { "bg_colour", c.bg },
         { "thread_text", c.teal },
       },

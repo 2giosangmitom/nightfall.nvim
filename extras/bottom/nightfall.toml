@@ -4,17 +4,17 @@
 [styles.cpu]
 all_entry_colour = "#e9e9f4"
 avg_entry_colour = "#9a86fd"
-cpu_core_colours = [ "#9a86fd", "#fcc737", "#8be9fd", "#50fa7b", "#8caaee", "#dd9ac2", "#ffb86c", "#20e3b2" ]
+cpu_core_colours = [ "#9a86fd", "#fcc737", "#8be9fd", "#50fa7b", "#8caaee", "#dd9ac2", "#ff6e6e", "#20e3b2" ]
 
 [styles.temp_graph]
-temp_graph_colour_styles = [ "#9a86fd", "#fcc737", "#8be9fd", "#50fa7b", "#8caaee", "#dd9ac2", "#ffb86c", "#20e3b2" ]
+temp_graph_colour_styles = [ "#9a86fd", "#fcc737", "#8be9fd", "#50fa7b", "#8caaee", "#dd9ac2", "#ff6e6e", "#20e3b2" ]
 
 [styles.memory]
 ram_colour = "#e2adf2"
 cache_colour = "#20e3b2"
 swap_colour = "#fcc737"
 arc_colour = "#8be9fd"
-gpu_colours = [ "#9a86fd", "#fcc737", "#8be9fd", "#50fa7b", "#8caaee", "#dd9ac2", "#ffb86c", "#20e3b2" ]
+gpu_colours = [ "#9a86fd", "#fcc737", "#8be9fd", "#50fa7b", "#8caaee", "#dd9ac2", "#ff6e6e", "#20e3b2" ]
 
 [styles.network]
 rx_colour = "#50fa7b"
@@ -31,16 +31,16 @@ low_battery_colour = "#ff4860"
 headers = { bold = true, colour = "#9a86fd" }
 
 [styles.graphs]
-graph_colour = "#7b7bb5"
-legend_text = "#c5c5de"
+graph_colour = "#c5c5de"
+legend_text = "#e9e9f4"
 
 [styles.widgets]
-border_colour = "#3b3b66"
+border_colour = "#c5c5de"
 selected_border_colour = "#9a86fd"
 widget_title = "#c5c5de"
 text = "#e9e9f4"
 selected_text = { bg_colour = "#9a86fd", colour = "#0a0a12" }
-disabled_text = "#7b7bb5"
+disabled_text = "#c5c5de"
 bg_colour = "#141423"
 thread_text = "#20e3b2"
 

@@ -6,13 +6,9 @@ local terminal = require("nightfall.groups.terminal")
 ---@return string[]
 return function(c, flavor)
   local accent = palette.accent(c, flavor)
-  -- Kitty applies opacity to cells matching its default background, including
-  -- explicitly colored cells. Shift blue by one so opaque Neovim stays opaque.
-  local blue = tonumber(c.bg:sub(6, 7), 16)
-  local background = string.format("%s%02x", c.bg:sub(1, 5), blue == 255 and blue - 1 or blue + 1)
   local entries = {
     { "foreground", c.fg },
-    { "background", background },
+    { "background", c.bg },
     { "selection_foreground", c.fg },
     { "selection_background", c.overlay },
     { "cursor", c.fg },
