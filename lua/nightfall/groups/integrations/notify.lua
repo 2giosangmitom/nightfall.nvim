@@ -20,11 +20,12 @@ local LEVELS = {
 ---@return table<string,table>
 function M.get(c, o, flavor)
   local result = {}
+  local border_alpha = U.vary_color(flavor)(0.6, { winter = 0.9 })
 
   for level, name in pairs(LEVELS) do
     local fg = c[name]
 
-    result["Notify" .. level .. "Border"] = { fg = U.blend(fg, c.bg, 0.6) }
+    result["Notify" .. level .. "Border"] = { fg = U.blend(fg, c.bg, border_alpha) }
     result["Notify" .. level .. "Icon"] = { fg = fg }
     result["Notify" .. level .. "Title"] = { fg = fg, bold = true }
     result["Notify" .. level .. "Body"] = { fg = c.fg, bg = U.background(c.bg_float, o.transparent) }

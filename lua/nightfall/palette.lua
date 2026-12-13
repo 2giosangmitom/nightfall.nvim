@@ -86,29 +86,29 @@ function M.get(flavor, overrides)
   local colors = vim.tbl_extend("force", require("nightfall.palettes." .. flavor), overrides or {})
   local vary_color = utils.vary_color(flavor)
   local accent = M.accent(colors, flavor)
-  local border_alpha = vary_color(0.55, { winter = 0.7 })
+  local border_alpha = vary_color(0.55, { winter = 1 })
   local function wash(hex, amount) return utils.blend(hex, colors.bg, amount) end
 
   local semantic = {
     bg_float = colors.bg_dim,
-    bg_popup = colors.bg_dim,
+    bg_popup = vary_color(colors.bg_dim, { winter = colors.surface }),
     bg_prompt = colors.surface,
     bg_sidebar = colors.bg_dim,
     bg_statusline = colors.bg_dim,
-    bg_highlight = vary_color(colors.bg_alt, { winter = wash(colors.blue, 0.055) }),
+    bg_highlight = vary_color(colors.bg_alt, { winter = wash(colors.blue, 0.075) }),
     bg_selection = vary_color(colors.bg_alt, { winter = colors.overlay }),
     bg_visual = vary_color(wash(colors.overlay, 0.9), { maron = wash(colors.overlay, 0.8), winter = colors.overlay }),
-    bg_search = vary_color(colors.cream, { maron = colors.lime }),
+    bg_search = vary_color(colors.cream, { maron = colors.lime, winter = colors.gold }),
     border_highlight = utils.blend(accent, colors.border, border_alpha),
-    border_muted = utils.blend(colors.border, colors.bg, 0.6),
+    border_muted = utils.blend(colors.border, colors.bg, vary_color(0.6, { winter = 0.65 })),
     error = colors.red,
     warning = colors.yellow,
     info = vary_color(colors.sky, { maron = colors.purple }),
     hint = colors.cyan,
-    diff_add = wash(colors.green, 0.16),
+    diff_add = wash(colors.green, vary_color(0.16, { winter = 0.12 })),
     diff_change = wash(colors.yellow, 0.12),
-    diff_delete = wash(colors.red, 0.16),
-    diff_text = wash(colors.blue, 0.3),
+    diff_delete = wash(colors.red, vary_color(0.16, { winter = 0.12 })),
+    diff_text = wash(colors.blue, vary_color(0.3, { winter = 0.18 })),
   }
 
   return vim.tbl_extend("force", colors, semantic, overrides or {})

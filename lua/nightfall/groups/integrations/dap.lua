@@ -33,7 +33,7 @@ function M.get(c, o, flavor)
       DapUIEndofBuffer = { fg = c.bg_dim },
       DapUIWinSelect = { fg = accent, bold = true },
       DapUIScope = { fg = c.cyan },
-      DapUIType = { fg = vary_color(c.cyan, { nightfall = c.blue, winter = c.blue }) },
+      DapUIType = { fg = vary_color(c.cyan, { nightfall = c.blue, winter = c.gold }) },
       DapUIVariable = { fg = c.fg },
       DapUIValue = { fg = c.silver },
       DapUIModifiedValue = { fg = c.gold, bold = true },
@@ -51,7 +51,7 @@ function M.get(c, o, flavor)
       DapUIBreakpointsInfo = { fg = c.teal },
       DapUIBreakpointsCurrentLine = { fg = c.gold, bold = true },
       DapUIBreakpointsLine = { fg = c.subtle },
-      DapUIBreakpointsDisabledLine = { fg = c.border },
+      DapUIBreakpointsDisabledLine = { fg = vary_color(c.border, { winter = c.subtle }) },
       DapUIStepOver = { fg = accent },
       DapUIStepInto = { fg = accent },
       DapUIStepBack = { fg = accent },
@@ -59,7 +59,7 @@ function M.get(c, o, flavor)
       DapUIStop = { fg = c.red },
       DapUIRestart = { fg = c.green },
       DapUIPlayPause = { fg = c.green },
-      DapUIUnavailable = { fg = c.border },
+      DapUIUnavailable = { fg = vary_color(c.border, { winter = c.subtle }) },
     })
   end
 

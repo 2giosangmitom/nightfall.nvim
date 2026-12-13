@@ -13,6 +13,7 @@ function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
   local on_accent = palette.on_accent(c, flavor)
   local selection = c.bg_selection
+  local vary_color = U.vary_color(flavor)
 
   return {
     NeogitBranch = { fg = c.magenta, bold = true },
@@ -38,9 +39,9 @@ function M.get(c, o, flavor)
     NeogitDiffContext = { bg = U.background(c.bg, o.transparent) },
     NeogitDiffContextHighlight = { bg = selection },
     NeogitDiffAdd = { fg = c.green, bg = c.diff_add },
-    NeogitDiffAddHighlight = { fg = c.green, bg = U.blend(c.green, c.bg, 0.2) },
+    NeogitDiffAddHighlight = { fg = c.green, bg = U.blend(c.green, c.bg, vary_color(0.2, { winter = 0.16 })) },
     NeogitDiffDelete = { fg = c.red, bg = c.diff_delete },
-    NeogitDiffDeleteHighlight = { fg = c.red, bg = U.blend(c.red, c.diff_delete, 0.08) },
+    NeogitDiffDeleteHighlight = { fg = c.red, bg = U.blend(c.red, c.diff_delete, vary_color(0.08, { winter = 0.02 })) },
     NeogitDiffAddInline = { fg = c.fg, bg = U.blend(c.green, c.bg, 0.32), bold = true },
     NeogitDiffDeleteInline = { fg = c.fg, bg = U.blend(c.red, c.bg, 0.32), bold = true },
     NeogitDiffAddCursor = { fg = c.green, bg = selection },

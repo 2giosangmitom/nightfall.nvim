@@ -16,7 +16,7 @@ function M.get(c, styles, flavor)
   local string_special = vary_color(c.cream, { ["deeper-night"] = c.yellow, maron = c.peach, winter = c.sky })
   local markup_link = vary_color(c.blue, { ["deeper-night"] = c.cyan, maron = c.teal })
   local markup_raw =
-    vary_color(c.cream, { nightfall = c.orange, ["deeper-night"] = c.yellow, maron = c.sand, winter = c.fg })
+    vary_color(c.cream, { nightfall = c.orange, ["deeper-night"] = c.yellow, maron = c.sand, winter = c.purple })
   local headings = {
     vary_color(c.purple, { nightfall = c.teal, ["deeper-night"] = c.green, maron = c.coral, winter = c.blue }),
     vary_color(c.pink, { ["deeper-night"] = c.rose, maron = c.sand, winter = c.purple }),
@@ -30,22 +30,22 @@ function M.get(c, styles, flavor)
     -- Variables
     ["@variable"] = { link = "Identifier" },
     ["@variable.builtin"] = {
-      fg = vary_color(c.pink, { nightfall = c.orange, ["deeper-night"] = c.rose, maron = c.coral, winter = c.rose }),
+      fg = vary_color(c.pink, { nightfall = c.orange, ["deeper-night"] = c.rose, maron = c.coral, winter = c.pink }),
       style = styles.variables,
     },
     ["@variable.parameter"] = {
       fg = vary_color(
         c.peach,
-        { nightfall = c.lavender, ["deeper-night"] = c.silver, maron = c.sand, winter = c.peach }
+        { nightfall = c.lavender, ["deeper-night"] = c.silver, maron = c.sand, winter = c.lavender }
       ),
       style = styles.parameters,
     },
     ["@variable.parameter.builtin"] = {
-      fg = vary_color(c.coral, { maron = c.gold, winter = c.red }),
+      fg = vary_color(c.coral, { maron = c.gold, winter = c.pink }),
       style = styles.parameters,
     },
     ["@variable.member"] = {
-      fg = vary_color(c.lavender, { ["deeper-night"] = c.sky, maron = c.sand, winter = c.blue }),
+      fg = vary_color(c.lavender, { ["deeper-night"] = c.sky, maron = c.sand, winter = c.lavender }),
       style = styles.properties,
     },
 
@@ -57,7 +57,7 @@ function M.get(c, styles, flavor)
     ["@constant.builtin"] = {
       fg = vary_color(
         c.lavender,
-        { nightfall = c.orange, ["deeper-night"] = c.pink, maron = c.orange, winter = c.purple }
+        { nightfall = c.orange, ["deeper-night"] = c.pink, maron = c.orange, winter = c.pink }
       ),
       style = styles.constants,
     },
@@ -65,7 +65,10 @@ function M.get(c, styles, flavor)
 
     -- Modules and namespaces
     ["@module"] = {
-      fg = vary_color(c.silver, { nightfall = c.white, ["deeper-night"] = c.cream, maron = c.sand, winter = c.teal }),
+      fg = vary_color(
+        c.silver,
+        { nightfall = c.white, ["deeper-night"] = c.cream, maron = c.sand, winter = c.lavender }
+      ),
     },
     ["@module.builtin"] = { fg = vary_color(c.cyan, { ["deeper-night"] = c.teal, maron = c.orange }) },
     ["@label"] = { link = "Label" },
@@ -95,21 +98,24 @@ function M.get(c, styles, flavor)
     -- Types, attributes, and properties
     ["@type"] = { link = "Type" },
     ["@type.builtin"] = {
-      fg = vary_color(c.sky, { nightfall = c.cyan, ["deeper-night"] = c.cyan, maron = c.teal, winter = c.blue }),
+      fg = vary_color(c.sky, { nightfall = c.cyan, ["deeper-night"] = c.cyan, maron = c.teal, winter = c.gold }),
       style = styles.types,
     },
     ["@type.definition"] = { link = "Typedef" },
     ["@attribute"] = {
       fg = vary_color(
         c.magenta,
-        { nightfall = c.cyan, ["deeper-night"] = c.lavender, maron = c.orange, winter = c.purple }
+        { nightfall = c.cyan, ["deeper-night"] = c.lavender, maron = c.orange, winter = c.gold }
       ),
     },
     ["@attribute.builtin"] = {
-      fg = vary_color(c.purple, { ["deeper-night"] = c.rose, maron = c.peach, winter = c.cyan }),
+      fg = vary_color(c.purple, { ["deeper-night"] = c.rose, maron = c.peach, winter = c.gold }),
     },
     ["@property"] = {
-      fg = vary_color(c.sky, { nightfall = c.lavender, ["deeper-night"] = c.pink, maron = c.peach, winter = c.cyan }),
+      fg = vary_color(
+        c.sky,
+        { nightfall = c.lavender, ["deeper-night"] = c.pink, maron = c.peach, winter = c.lavender }
+      ),
       style = styles.properties,
     },
     ["@property.json"] = { link = "Label" },
@@ -118,37 +124,36 @@ function M.get(c, styles, flavor)
     -- Functions
     ["@function"] = { link = "Function" },
     ["@function.builtin"] = {
-      fg = vary_color(c.cyan, { nightfall = c.blue, ["deeper-night"] = c.cream, maron = c.lime, winter = c.green }),
+      fg = vary_color(c.cyan, { nightfall = c.blue, ["deeper-night"] = c.cream, maron = c.lime, winter = c.blue }),
       style = styles.functions,
     },
     ["@function.call"] = { link = "Function" },
     ["@function.macro"] = { link = "Macro" },
     ["@function.method"] = { link = "Function" },
     ["@function.method.call"] = { link = "Function" },
-    ["@constructor"] = { fg = vary_color(c.blue, { nightfall = c.cyan, ["deeper-night"] = c.sky, maron = c.coral }) },
+    ["@constructor"] = {
+      fg = vary_color(c.blue, { nightfall = c.cyan, ["deeper-night"] = c.sky, maron = c.coral, winter = c.green }),
+    },
 
     -- Operators and keywords
     ["@operator"] = { link = "Operator" },
     ["@keyword"] = { link = "Keyword" },
     ["@keyword.coroutine"] = {
-      fg = vary_color(c.cream, { ["deeper-night"] = c.pink, maron = c.teal, winter = c.purple }),
+      fg = vary_color(c.cream, { ["deeper-night"] = c.pink, maron = c.teal, winter = c.red }),
       style = styles.coroutines,
     },
     ["@keyword.function"] = { link = "Keyword" },
     ["@keyword.operator"] = {
-      fg = vary_color(
-        c.silver,
-        { nightfall = c.pink, ["deeper-night"] = c.yellow, maron = c.orange, winter = c.magenta }
-      ),
+      fg = vary_color(c.silver, { nightfall = c.pink, ["deeper-night"] = c.yellow, maron = c.orange, winter = c.red }),
       style = styles.keywords,
     },
     ["@keyword.import"] = { link = "Include" },
     ["@keyword.type"] = {
-      fg = vary_color(c.cyan, { ["deeper-night"] = c.lavender, winter = c.sky }),
+      fg = vary_color(c.cyan, { ["deeper-night"] = c.lavender, winter = c.red }),
       style = styles.keywords,
     },
     ["@keyword.modifier"] = {
-      fg = vary_color(c.sky, { ["deeper-night"] = c.purple, maron = c.pink, winter = c.rose }),
+      fg = vary_color(c.sky, { ["deeper-night"] = c.purple, maron = c.pink, winter = c.red }),
       style = styles.keywords,
     },
     ["@keyword.repeat"] = { link = "Repeat" },
@@ -166,7 +171,7 @@ function M.get(c, styles, flavor)
     -- Punctuation
     ["@punctuation"] = { link = "Delimiter" },
     ["@punctuation.delimiter"] = { link = "Delimiter" },
-    ["@punctuation.bracket"] = { link = "Delimiter" },
+    ["@punctuation.bracket"] = vary_color({ link = "Delimiter" }, { winter = { fg = c.sky } }),
     ["@punctuation.special"] = { link = "SpecialChar" },
 
     -- Comments
@@ -218,9 +223,12 @@ function M.get(c, styles, flavor)
 
     -- Markup languages such as HTML and Vue
     ["@tag"] = { link = "Tag" },
-    ["@tag.builtin"] = { fg = vary_color(c.purple, { ["deeper-night"] = c.cream, maron = c.orange, winter = c.blue }) },
+    ["@tag.builtin"] = { fg = vary_color(c.purple, { ["deeper-night"] = c.cream, maron = c.orange, winter = c.green }) },
     ["@tag.attribute"] = {
-      fg = vary_color(c.cyan, { nightfall = c.lavender, ["deeper-night"] = c.sky, maron = c.sand, winter = c.teal }),
+      fg = vary_color(
+        c.cyan,
+        { nightfall = c.lavender, ["deeper-night"] = c.sky, maron = c.sand, winter = c.lavender }
+      ),
       italic = true,
     },
     ["@tag.delimiter"] = {

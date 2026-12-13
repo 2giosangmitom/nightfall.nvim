@@ -31,6 +31,7 @@ end
 ---@return string[]
 return function(c, flavor)
   local accent = palette.accent(c, flavor)
+  local on_accent = palette.on_accent(c, flavor)
   local ansi = terminal.ansi(c)
 
   local lines = toml.sections({
@@ -49,19 +50,19 @@ return function(c, flavor)
     {
       "colors.search",
       {
-        { "matches", { foreground = c.black, background = c.cream } },
-        { "focused_match", { foreground = c.black, background = c.blue } },
+        { "matches", { foreground = on_accent, background = c.cream } },
+        { "focused_match", { foreground = on_accent, background = c.blue } },
       },
     },
     {
       "colors.hints",
       {
-        { "start", { foreground = c.black, background = c.cyan } },
-        { "end", { foreground = c.black, background = c.gold } },
+        { "start", { foreground = on_accent, background = c.cyan } },
+        { "end", { foreground = on_accent, background = c.gold } },
       },
     },
-    { "colors.footer_bar", { { "foreground", c.black }, { "background", c.blue } } },
-    { "colors", { { "line_indicator", { foreground = c.black, background = c.peach } } } },
+    { "colors.footer_bar", { { "foreground", on_accent }, { "background", c.blue } } },
+    { "colors", { { "line_indicator", { foreground = on_accent, background = c.peach } } } },
   })
 
   vim.list_extend(lines, ansi_table(ansi, "normal", 1))

@@ -12,34 +12,34 @@ local M = {}
 function M.get(c, o, flavor)
   local vary_color = utils.vary_color(flavor)
   local styles = o.styles or {}
-  local type_fg = vary_color(c.blue, { ["deeper-night"] = c.cyan, maron = c.cyan })
+  local type_fg = vary_color(c.blue, { ["deeper-night"] = c.cyan, maron = c.cyan, winter = c.gold })
 
   return {
     Comment = { fg = c.gray, style = styles.comments },
     SpecialComment = { fg = utils.lighten(c.gray, 0.7, c.silver), style = styles.comments },
 
     Constant = {
-      fg = vary_color(c.purple, { nightfall = c.orange, ["deeper-night"] = c.cream, maron = c.coral }),
+      fg = vary_color(c.purple, { nightfall = c.orange, ["deeper-night"] = c.cream, maron = c.coral, winter = c.fg }),
       style = styles.constants,
     },
     String = {
-      fg = vary_color(c.yellow, { maron = c.sand, winter = c.green }),
+      fg = vary_color(c.yellow, { maron = c.sand, winter = c.purple }),
       style = styles.strings,
     },
     Character = {
       fg = vary_color(
         c.peach,
-        { nightfall = c.lavender, ["deeper-night"] = c.purple, maron = c.cyan, winter = c.cyan }
+        { nightfall = c.lavender, ["deeper-night"] = c.purple, maron = c.cyan, winter = c.purple }
       ),
       style = styles.characters,
     },
     Number = {
-      fg = vary_color(c.lavender, { ["deeper-night"] = c.teal, maron = c.teal, winter = c.orange }),
+      fg = vary_color(c.lavender, { ["deeper-night"] = c.teal, maron = c.teal, winter = c.pink }),
       style = styles.numbers,
     },
     Float = { link = "Number" },
     Boolean = {
-      fg = vary_color(c.coral, { nightfall = c.orange, ["deeper-night"] = c.pink, maron = c.sky, winter = c.magenta }),
+      fg = vary_color(c.coral, { nightfall = c.orange, ["deeper-night"] = c.pink, maron = c.sky, winter = c.pink }),
       style = styles.booleans,
     },
 
@@ -48,35 +48,35 @@ function M.get(c, o, flavor)
       style = styles.variables,
     },
     Function = {
-      fg = vary_color(c.teal, { nightfall = c.green, ["deeper-night"] = c.green, maron = c.lime }),
+      fg = vary_color(c.teal, { nightfall = c.green, ["deeper-night"] = c.green, maron = c.lime, winter = c.blue }),
       style = styles.functions,
     },
 
     Statement = {
-      fg = vary_color(
-        c.pink,
-        { nightfall = c.lavender, ["deeper-night"] = c.purple, maron = c.green, winter = c.magenta }
-      ),
+      fg = vary_color(c.pink, { nightfall = c.lavender, ["deeper-night"] = c.purple, maron = c.green, winter = c.red }),
     },
-    Conditional = { fg = vary_color(c.purple, { nightfall = c.pink, maron = c.pink }), style = styles.conditionals },
+    Conditional = {
+      fg = vary_color(c.purple, { nightfall = c.pink, maron = c.pink, winter = c.red }),
+      style = styles.conditionals,
+    },
     Repeat = {
-      fg = vary_color(c.green, { ["deeper-night"] = c.cyan, maron = c.cyan, winter = c.teal }),
+      fg = vary_color(c.green, { ["deeper-night"] = c.cyan, maron = c.cyan, winter = c.red }),
       style = styles.loops,
     },
     Label = {
       fg = utils.blend(
-        vary_color(c.cyan, { ["deeper-night"] = c.lavender, maron = c.gold, winter = c.blue }),
+        vary_color(c.cyan, { ["deeper-night"] = c.lavender, maron = c.gold, winter = c.lavender }),
         c.fg,
         0.85
       ),
       style = styles.properties,
     },
     Operator = {
-      fg = vary_color(c.silver, { nightfall = c.fg, ["deeper-night"] = c.yellow, maron = c.yellow }),
+      fg = vary_color(c.silver, { nightfall = c.fg, ["deeper-night"] = c.yellow, maron = c.yellow, winter = c.orange }),
       style = styles.operators,
     },
     Keyword = {
-      fg = vary_color(c.pink, { ["deeper-night"] = c.coral, maron = c.orange, winter = c.purple }),
+      fg = vary_color(c.pink, { ["deeper-night"] = c.coral, maron = c.orange, winter = c.red }),
       style = styles.keywords,
     },
     Exception = {
@@ -85,23 +85,25 @@ function M.get(c, o, flavor)
     },
 
     PreProc = {
-      fg = vary_color(c.sky, { nightfall = c.cyan, ["deeper-night"] = c.pink, maron = c.pink, winter = c.blue }),
+      fg = vary_color(c.sky, { nightfall = c.cyan, ["deeper-night"] = c.pink, maron = c.pink, winter = c.red }),
     },
-    Include = { fg = vary_color(c.pink, { ["deeper-night"] = c.lavender, maron = c.teal, winter = c.blue }) },
+    Include = { fg = vary_color(c.pink, { ["deeper-night"] = c.lavender, maron = c.teal, winter = c.red }) },
     Define = { link = vary_color("PreProc", { nightfall = "Keyword" }) },
     Macro = vary_color({ link = "PreProc" }, { nightfall = { fg = c.lavender, style = styles.functions } }),
     PreCondit = { link = "PreProc" },
 
     Type = { fg = type_fg, style = styles.types },
     StorageClass = {
-      fg = vary_color(c.lavender, { nightfall = c.cyan, ["deeper-night"] = c.cyan, maron = c.cyan, winter = c.purple }),
+      fg = vary_color(c.lavender, { nightfall = c.cyan, ["deeper-night"] = c.cyan, maron = c.cyan, winter = c.red }),
     },
     Structure = { fg = vary_color(type_fg, { nightfall = c.pink }) },
     Typedef = vary_color({ link = "Type" }, { nightfall = { fg = c.cyan, style = styles.types } }),
 
     Special = { fg = vary_color(c.cyan, { ["deeper-night"] = c.sky, maron = c.lavender }) },
     SpecialChar = { fg = vary_color(c.coral, { nightfall = c.cyan, winter = c.orange }) },
-    Tag = { fg = vary_color(c.magenta, { nightfall = c.cyan, ["deeper-night"] = c.rose, maron = c.coral }) },
+    Tag = {
+      fg = vary_color(c.magenta, { nightfall = c.cyan, ["deeper-night"] = c.rose, maron = c.coral, winter = c.green }),
+    },
     Delimiter = {
       fg = vary_color(
         c.silver,

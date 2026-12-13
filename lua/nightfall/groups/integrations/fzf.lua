@@ -78,7 +78,7 @@ function M.get(c, o, flavor)
     FzfLuaFzfCursorLine = { bg = selection },
     FzfLuaFzfHeader = { fg = c.sky },
     FzfLuaFzfGutter = { bg = sunken },
-    FzfLuaFzfSeparator = { fg = c.border },
+    FzfLuaFzfSeparator = { fg = U.vary_color(flavor)(c.border, { winter = c.border_muted }) },
     FzfLuaFzfScrollbar = { fg = c.border },
   }, style)
 end

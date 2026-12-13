@@ -13,6 +13,7 @@ local M = {}
 ---@return table<string,table>
 function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
+  local vary_color = U.vary_color(flavor)
   local menu_bg = U.background(c.bg_popup, o.transparent)
 
   return vim.tbl_extend("error", {
@@ -20,13 +21,13 @@ function M.get(c, o, flavor)
     BlinkCmpMenu = { fg = c.silver, bg = menu_bg },
     BlinkCmpMenuBorder = { fg = c.border, bg = menu_bg },
     BlinkCmpMenuSelection = { link = "PmenuSel" },
-    BlinkCmpScrollBarThumb = { bg = c.border },
+    BlinkCmpScrollBarThumb = { bg = vary_color(c.border, { winter = c.subtle }) },
     BlinkCmpScrollBarGutter = { link = "PmenuSbar" },
 
     -- Entries
-    BlinkCmpLabel = { fg = c.silver },
+    BlinkCmpLabel = { fg = vary_color(c.silver, { winter = c.fg }) },
     BlinkCmpLabelDeprecated = { fg = c.gray, strikethrough = true },
-    BlinkCmpLabelMatch = { fg = c.sky, bold = true },
+    BlinkCmpLabelMatch = { fg = vary_color(c.sky, { winter = c.blue }), bold = true },
     BlinkCmpLabelDetail = { fg = c.gray },
     BlinkCmpLabelDescription = { fg = c.gray },
     BlinkCmpKind = { fg = accent },
@@ -36,7 +37,7 @@ function M.get(c, o, flavor)
     -- Documentation
     BlinkCmpDoc = { fg = c.fg, bg = menu_bg },
     BlinkCmpDocBorder = { fg = c.border, bg = menu_bg },
-    BlinkCmpDocSeparator = { fg = c.border, bg = menu_bg },
+    BlinkCmpDocSeparator = { fg = vary_color(c.border, { winter = c.border_muted }), bg = menu_bg },
     BlinkCmpDocCursorLine = { bg = c.bg_highlight },
 
     -- Signature help

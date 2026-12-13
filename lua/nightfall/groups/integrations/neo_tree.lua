@@ -18,14 +18,14 @@ function M.get(c, o, flavor)
   return {
     NeoTreeNormal = { fg = c.fg, bg = panel_bg },
     NeoTreeNormalNC = { fg = c.fg, bg = panel_bg },
-    NeoTreeWinSeparator = { fg = c.border, bg = panel_bg },
+    NeoTreeWinSeparator = { fg = vary_color(c.border, { winter = c.border_muted }), bg = panel_bg },
     NeoTreeEndOfBuffer = { fg = c.bg_sidebar },
     NeoTreeFloatTitle = { link = "FloatTitle" },
     NeoTreeFloatBorder = { link = "FloatBorder" },
     NeoTreeTitleBar = { fg = palette.on_accent(c, flavor), bg = vary_color(accent, { maron = c.peach }), bold = true },
 
     NeoTreeRootName = { fg = accent, bold = true },
-    NeoTreeDirectoryName = { fg = c.fg },
+    NeoTreeDirectoryName = { fg = vary_color(c.fg, { winter = accent }) },
     NeoTreeDirectoryIcon = { fg = accent },
     NeoTreeFileName = { fg = c.fg },
     NeoTreeFileIcon = { fg = c.silver },

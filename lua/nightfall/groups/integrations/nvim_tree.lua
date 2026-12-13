@@ -11,21 +11,22 @@ local M = {}
 ---@return table<string,table>
 function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
+  local vary_color = U.vary_color(flavor)
   local panel_bg = U.background(c.bg_sidebar, o.transparent)
 
   local result = {
     NvimTreeNormal = { fg = c.fg, bg = panel_bg },
     NvimTreeNormalNC = { fg = c.fg, bg = panel_bg },
     NvimTreeNormalFloat = { link = "NormalFloat" },
-    NvimTreeWinSeparator = { fg = c.border, bg = panel_bg },
+    NvimTreeWinSeparator = { fg = vary_color(c.border, { winter = c.border_muted }), bg = panel_bg },
     NvimTreeEndOfBuffer = { fg = c.bg_sidebar },
     NvimTreeCursorLine = { bg = c.bg_selection },
     NvimTreeStatusLine = { link = "StatusLine" },
     NvimTreeStatusLineNC = { link = "StatusLineNC" },
 
     NvimTreeRootFolder = { fg = accent, bold = true },
-    NvimTreeFolderName = { fg = c.fg },
-    NvimTreeOpenedFolderName = { fg = c.latte, bold = true },
+    NvimTreeFolderName = { fg = vary_color(c.fg, { winter = accent }) },
+    NvimTreeOpenedFolderName = { fg = vary_color(c.latte, { winter = accent }), bold = true },
     NvimTreeEmptyFolderName = { fg = c.gray },
     NvimTreeFolderIcon = { fg = accent },
     NvimTreeOpenedFolderIcon = { fg = accent },

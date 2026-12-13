@@ -11,10 +11,11 @@ local M = {}
 ---@return table<string,table>
 function M.get(c, o, flavor)
   local accent = palette.accent(c, flavor)
+  local vary_color = U.vary_color(flavor)
 
   local fill_bg = U.background(c.bg_statusline, o.transparent)
   local plain_bg = U.background(c.bg_alt, o.transparent)
-  local current_bg = U.background(c.bg, o.transparent)
+  local current_bg = U.background(vary_color(c.bg, { winter = c.bg_selection }), o.transparent)
 
   --- The three states a buffer entry can be in.
   local states = {
@@ -31,8 +32,8 @@ function M.get(c, o, flavor)
     BufferLineSeparator = { fg = c.bg_statusline, bg = plain_bg },
     BufferLineSeparatorVisible = { fg = c.bg_statusline, bg = plain_bg },
     BufferLineSeparatorSelected = { fg = c.bg_statusline, bg = current_bg },
-    BufferLineOffsetSeparator = { fg = c.border, bg = fill_bg },
-    BufferLineTruncMarker = { fg = c.border, bg = fill_bg },
+    BufferLineOffsetSeparator = { fg = vary_color(c.border, { winter = c.border_muted }), bg = fill_bg },
+    BufferLineTruncMarker = { fg = vary_color(c.border, { winter = c.subtle }), bg = fill_bg },
     BufferLineTab = { fg = c.subtle, bg = plain_bg },
     BufferLineTabSelected = { fg = palette.on_accent(c, flavor), bg = accent, bold = true },
     BufferLineTabSeparator = { fg = c.bg_statusline, bg = plain_bg },

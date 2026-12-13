@@ -23,10 +23,10 @@ function M.get(c, o, flavor)
     RenderMarkdownCodeFallback = { fg = c.fg },
     RenderMarkdownCodeInfo = { fg = c.gray },
     RenderMarkdownPadding = { bg = utils.background(c.bg, o.transparent) },
-    RenderMarkdownCodeInline = { fg = vary_color(c.cream, { winter = c.green }), bg = c.surface },
+    RenderMarkdownCodeInline = { fg = vary_color(c.cream, { winter = c.purple }), bg = c.surface },
     RenderMarkdownCodeBorder = { fg = c.border, bg = code_bg },
     RenderMarkdownBullet = { fg = accent },
-    RenderMarkdownDash = { fg = c.border },
+    RenderMarkdownDash = { fg = vary_color(c.border, { winter = c.subtle }) },
     RenderMarkdownQuote = { fg = c.gray },
     RenderMarkdownIndent = { fg = c.border },
     RenderMarkdownSign = { fg = c.border },
@@ -58,7 +58,8 @@ function M.get(c, o, flavor)
   for level, fg in ipairs(headings) do
     result["RenderMarkdownQuote" .. level] = { fg = fg }
     result["RenderMarkdownH" .. level] = { fg = fg, bold = true }
-    result["RenderMarkdownH" .. level .. "Bg"] = { fg = fg, bg = utils.blend(fg, c.bg, 0.14), bold = true }
+    result["RenderMarkdownH" .. level .. "Bg"] =
+      { fg = fg, bg = utils.blend(fg, c.bg, vary_color(0.14, { winter = 0.1 })), bold = true }
   end
 
   return result

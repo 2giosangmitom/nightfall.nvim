@@ -21,6 +21,7 @@ function M.get(c, flavor)
     Ok = c.green,
   }
 
+  local tint = utils.vary_color(flavor)(0.14, { winter = 0.1 })
   local result = {
     -- Severity-independent diagnostic decorations
     DiagnosticDeprecated = { sp = c.gray, strikethrough = true },
@@ -29,7 +30,7 @@ function M.get(c, flavor)
 
   for _, name in ipairs(SEVERITIES) do
     local fg = severity[name]
-    local wash = utils.blend(fg, c.bg, 0.14)
+    local wash = utils.blend(fg, c.bg, tint)
 
     result["Diagnostic" .. name] = { fg = fg }
     result["DiagnosticSign" .. name] = { fg = fg }

@@ -22,6 +22,8 @@ function M.get(c, o, flavor)
   local menu_detail = utils.blend(c.fg, c.gray, 0.25)
   local inactive_bg = utils.background(o.dim_inactive and c.bg_sidebar or c.bg, o.transparent)
   local inactive_fg = o.dim_inactive and utils.darken(c.fg, 0.75, c.bg) or c.fg
+  local selected_fg = vary_color(on_accent, { winter = c.fg })
+  local selected_bg = vary_color(accent, { winter = c.bg_selection })
   local cursorline = c.bg_highlight
   local visual = c.bg_visual
 
@@ -37,7 +39,7 @@ function M.get(c, o, flavor)
     CursorLine = { bg = cursorline },
     MCursor = { fg = on_accent, bg = accent },
     MCursorVisual = { bg = wash(accent, 0.22) },
-    EndOfBuffer = { fg = c.border },
+    EndOfBuffer = { fg = vary_color(c.border, { winter = c.bg }) },
     Normal = { fg = c.fg, bg = utils.background(c.bg, o.transparent) },
     NormalNC = { fg = inactive_fg, bg = inactive_bg },
     NonText = { fg = c.subtle },
@@ -48,8 +50,8 @@ function M.get(c, o, flavor)
     Visual = { bg = visual },
     VisualNOS = { bg = visual },
     MatchParen = {
-      fg = vary_color(c.gold, { ["deeper-night"] = c.magenta, winter = c.lime }),
-      bg = c.overlay,
+      fg = vary_color(c.gold, { ["deeper-night"] = c.magenta, winter = on_accent }),
+      bg = vary_color(c.overlay, { winter = accent }),
       bold = true,
     },
 
@@ -57,10 +59,10 @@ function M.get(c, o, flavor)
     LineNr = { fg = c.subtle },
     LineNrAbove = { link = "LineNr" },
     LineNrBelow = { link = "LineNr" },
-    CursorLineNr = { fg = vary_color(c.latte, { maron = c.yellow }), bold = true },
+    CursorLineNr = { fg = vary_color(c.latte, { maron = c.yellow, winter = accent }), bold = true },
     SignColumn = { fg = c.border, bg = utils.background(c.bg, o.transparent) },
     CursorLineSign = { link = "SignColumn" },
-    FoldColumn = { fg = c.border, bg = utils.background(c.bg, o.transparent) },
+    FoldColumn = { fg = vary_color(c.border, { winter = c.subtle }), bg = utils.background(c.bg, o.transparent) },
     CursorLineFold = { link = "FoldColumn" },
     Folded = { fg = accent, bg = c.bg_highlight },
 
@@ -74,7 +76,7 @@ function M.get(c, o, flavor)
       bg = vary_color(c.coral, { nightfall = c.pink, maron = c.gold }),
       bold = true,
     },
-    IncSearch = { fg = on_accent, bg = c.peach, bold = true },
+    IncSearch = { fg = on_accent, bg = vary_color(c.peach, { winter = c.pink }), bold = true },
     Substitute = { fg = on_accent, bg = accent, bold = true },
     QuickFixLine = { bg = c.bg_selection, bold = true },
 
@@ -83,7 +85,7 @@ function M.get(c, o, flavor)
     DiffChange = { bg = c.diff_change },
     DiffDelete = { bg = c.diff_delete },
     DiffText = { bg = c.diff_text, bold = true },
-    DiffTextAdd = { bg = utils.blend(c.green, c.bg, 0.3), bold = true },
+    DiffTextAdd = { bg = utils.blend(c.green, c.bg, vary_color(0.3, { winter = 0.18 })), bold = true },
 
     -- Messages
     ErrorMsg = { fg = c.error, bold = true },
@@ -94,7 +96,7 @@ function M.get(c, o, flavor)
     ModeMsg = { fg = accent, bold = true },
     MoreMsg = { fg = c.latte },
     MsgArea = { fg = c.fg },
-    MsgSeparator = { fg = c.border, bg = float_bg },
+    MsgSeparator = { fg = vary_color(c.border, { winter = c.border_muted }), bg = float_bg },
     Question = { fg = accent, bold = true },
 
     -- Floating windows
@@ -107,15 +109,21 @@ function M.get(c, o, flavor)
 
     -- Completion popup
     Pmenu = { fg = c.fg, bg = menu_bg },
-    PmenuSel = { fg = on_accent, bg = accent, bold = true, blend = 0 },
+    PmenuSel = { fg = selected_fg, bg = selected_bg, bold = true, blend = 0 },
     PmenuKind = { fg = accent, bg = menu_bg },
-    PmenuKindSel = { link = "PmenuSel" },
+    PmenuKindSel = vary_color({ link = "PmenuSel" }, { winter = { fg = accent, bg = selected_bg } }),
     PmenuExtra = { fg = menu_detail, bg = menu_bg },
-    PmenuExtraSel = { link = "PmenuSel" },
+    PmenuExtraSel = vary_color({ link = "PmenuSel" }, { winter = { fg = c.gray, bg = selected_bg } }),
     PmenuMatch = { fg = menu_match, bg = menu_bg, bold = true },
-    PmenuMatchSel = { fg = on_accent, bg = accent, bold = true, underline = true, blend = 0 },
+    PmenuMatchSel = {
+      fg = vary_color(on_accent, { winter = menu_match }),
+      bg = selected_bg,
+      bold = true,
+      underline = true,
+      blend = 0,
+    },
     PmenuSbar = { bg = c.bg_highlight },
-    PmenuThumb = { bg = c.border },
+    PmenuThumb = { bg = vary_color(c.border, { winter = c.subtle }) },
     PmenuBorder = { fg = c.border, bg = menu_bg },
     PmenuShadow = { bg = c.black, blend = 40 },
     PmenuShadowThrough = { bg = c.black, blend = 80 },
@@ -140,18 +148,22 @@ function M.get(c, o, flavor)
     StatusLineNC = { fg = c.subtle, bg = bar_bg },
     StatusLineRemote = { fg = accent, bg = utils.background(c.bg_statusline, o.transparent), bold = true },
     StatusLineTerm = { fg = c.green, bg = bar_bg },
-    StatusLineTermNC = { fg = utils.darken(c.green, 0.6, c.bg), bg = bar_bg },
+    StatusLineTermNC = { fg = vary_color(utils.darken(c.green, 0.6, c.bg), { winter = c.green }), bg = bar_bg },
     TabLine = { fg = c.gray, bg = bar_bg },
     TabLineFill = { bg = bar_bg },
-    TabLineSel = { fg = accent, bg = utils.background(c.bg, o.transparent), bold = true },
+    TabLineSel = {
+      fg = accent,
+      bg = utils.background(vary_color(c.bg, { winter = c.bg_selection }), o.transparent),
+      bold = true,
+    },
     WinBar = { fg = c.latte, bg = utils.background(c.bg, o.transparent), bold = true },
     WinBarNC = { fg = c.subtle, bg = inactive_bg },
-    WinSeparator = { fg = c.border },
+    WinSeparator = { fg = vary_color(c.border, { winter = c.border_muted }) },
     VertSplit = { link = "WinSeparator" },
 
     -- Debugging
     debugPC = { bg = wash(c.sky, 0.2) },
-    debugBreakpoint = { fg = c.red, bg = wash(c.red, 0.2) },
+    debugBreakpoint = { fg = c.red, bg = wash(c.red, vary_color(0.2, { winter = 0.1 })) },
 
     -- Graphical interfaces
     Menu = { fg = c.fg, bg = menu_bg },

@@ -15,7 +15,10 @@ function M.get(c, o, flavor)
   return {
     DiffviewNormal = { fg = c.fg, bg = U.background(c.bg_sidebar, o.transparent) },
     DiffviewCursorLine = { bg = c.bg_selection },
-    DiffviewWinSeparator = { fg = c.border, bg = U.background(c.bg_sidebar, o.transparent) },
+    DiffviewWinSeparator = {
+      fg = U.vary_color(flavor)(c.border, { winter = c.border_muted }),
+      bg = U.background(c.bg_sidebar, o.transparent),
+    },
     DiffviewNonText = { fg = c.subtle },
     DiffviewDim1 = { fg = c.subtle },
     DiffviewReference = { fg = c.magenta, bold = true },
