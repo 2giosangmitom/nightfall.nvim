@@ -11,14 +11,24 @@ jobs:
     name: StyLua
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
-      - run: mise run fmt-check
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup mise
+        uses: jdx/mise-action@v5.6.2
+
+      - name: StyLua
+        run: mise run fmt-check
 
   lua-language-server:
     name: lua-language-server
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
-      - run: mise run typecheck
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup mise
+        uses: jdx/mise-action@v5.6.2
+
+      - name: Typecheck
+        run: mise run typecheck

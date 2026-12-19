@@ -11,8 +11,11 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup mise
+        uses: jdx/mise-action@v5.6.2
 
       - name: Run tests
         run: mise run test
@@ -21,11 +24,14 @@ jobs:
     name: Generated files
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
 
-      - name: Regenerate the documentation and the extras
+      - name: Setup mise
+        uses: jdx/mise-action@v5.6.2
+
+      - name: Generate vimdoc and extras
         run: mise run generate
 
-      - name: Fail if anything generated is out of date
+      - name: Fail if out of date
         run: git diff --exit-code
