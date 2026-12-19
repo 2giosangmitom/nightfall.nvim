@@ -20,8 +20,8 @@ jobs:
       - name: StyLua
         run: mise run fmt-check
 
-  lua-language-server:
-    name: lua-language-server
+  typecheck:
+    name: Typecheck
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
